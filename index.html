@@ -979,6 +979,50 @@
         </div>
     </div>
 
+    // ==========================================
+        // 모바일 뒤로가기(History API) 제어
+        // ==========================================
+        let currentScreenState = 'lock'; // 'lock' | 'home' | 'app' | 'chat'
+        let isHandlingPopState = false;
+
+        function pushVirtualHistory(stateName) {
+            if (isHandlingPopState) return;
+            try {
+                window.history.pushState({ screen: stateName }, '', '');
+            } catch (e) {
+                // 일부 sandbox iframe 환경 예외 방어
+            }
+            currentScreenState = stateName;
+        }
+
+        // 초기 진입 시 기준 히스토리 스택 확보 (뒤로가기 시 즉시 종료 방지)
+        try {
+            window.history.replaceState({ screen: 'lock' }, '', '');
+            window.history.pushState({ screen: 'lock-guard' }, '', '');
+        } catch (e) {}
+
+        window.addEventListener('popstate', () => {
+            isHandlingPopState = true;
+            try {
+                if (!isUnlocked) {
+                    // 잠금화면에서는 페이지 종료를 막기 위해 가드 상태 재푸시
+                    window.history.pushState({ screen: 'lock-guard' }, '', '');
+                } else if (activeChatPartner) {
+                    // 채팅방 내부 -> 채팅 목록으로 복귀
+                    closeChatDetail();
+                    currentScreenState = 'app';
+                } else if (currentScreenState === 'app') {
+                    // 열려 있는 앱 -> 홈(배경화면)으로 복귀
+                    goHome();
+                } else {
+                    // 홈 화면에서도 앱(웹뷰)이 종료되지 않도록 히스토리 유지
+                    window.history.pushState({ screen: 'home' }, '', '');
+                }
+            } finally {
+                isHandlingPopState = false;
+            }
+        });
+
     <script>
         /**
          * 가상 날짜 및 실제 현실 시간 기준 시계 설정:
@@ -2380,7 +2424,7 @@
 
         // 흐림 날씨 플러그인 스위치: true로 설정하면 시간대와 무관하게 '구름 많음(17°)'이 적용되고,
         // false로 설정하면 휴대폰 현재 시간에 따라 낮(07:00~17:59)과 밤(18:00~06:59)이 자동 전환됩니다.
-        const WEATHER_CLOUDY_PLUGIN = true;
+        const WEATHER_CLOUDY_PLUGIN = false;
 
         function getAutoWeatherPeriod() {
             if (WEATHER_CLOUDY_PLUGIN) return 'cloudy';
