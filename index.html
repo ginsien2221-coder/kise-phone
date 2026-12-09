@@ -1192,6 +1192,43 @@ function handleVirtualBackNavigation() {
 }
 
 /**
+ * 실제 DOM 상태를 직접 검사하여 메모 상세 화면이 열려 있는지 판별합니다.
+ * (함수명이 다르거나 인라인 이벤트로 상세 화면이 열린 경우에도 정확히 감지)
+ */
+function isNoteDetailCurrentlyOpen() {
+    if (activeNoteId !== null) return true;
+    const detailSelectors = [
+        '#noteDetailView', '#note-detail-view', '#noteDetail', '#note-detail',
+        '.note-detail-view', '.note-detail', '[data-view="note-detail"]'
+    ];
+    for (const sel of detailSelectors) {
+        const el = document.querySelector(sel);
+        if (el && !el.classList.contains('hidden') && el.style.display !== 'none' && el.offsetParent !== null) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/**
+ * 실제 DOM 상태를 직접 검사하여 채팅방 화면이 열려 있는지 판별합니다.
+ */
+function isChatRoomCurrentlyOpen() {
+    if (typeof activeChatPartner !== 'undefined' && activeChatPartner !== null) return true;
+    const chatSelectors = [
+        '#chatRoomView', '#chat-room-view', '#chatRoom', '#chat-room',
+        '.chat-room-view', '.chat-room', '[data-view="chat-room"]'
+    ];
+    for (const sel of chatSelectors) {
+        const el = document.querySelector(sel);
+        if (el && !el.classList.contains('hidden') && el.style.display !== 'none' && el.offsetParent !== null) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/**
  * 모바일 브라우저(Chrome, Safari) 및 WebView의 뒤로가기 종료를 방지하기 위해
  * 해시(#) 기반과 pushState를 결합한 이중 히스토리 트랩을 생성합니다.
  * (모바일 Chrome은 사용자 제스처 없이 pushState만 호출된 히스토리를 건너뛰는 특성이 있어 해시 변경이 필수적입니다)
@@ -1272,29 +1309,51 @@ function bindNavigationHooks() {
         const origOpenNoteDetail = window.openNoteDetail;
         window.openNoteDetail = function (noteId, ...args) {
             currentOpenApp = 'notes';
-            activeNoteId = noteId;
+            activeNoteId = (noteId !== undefined && noteId !== null) ? noteId : 'opened';
             pushPhoneHistoryState({ screen: 'note-detail' });
             return origOpenNoteDetail.apply(this, [noteId, ...args]);
         };
         window.openNoteDetail._isHooked = true;
     }
 
-    // 4. 메모 상세 닫기(closeNoteDetail) 상태 동기화
+    // 4. 메모 상세 닫기(closeNoteDetail) 상태 동기화 및 히스토리 가드 보강
     if (typeof window.closeNoteDetail === 'function' && !window.closeNoteDetail._isHooked) {
         const origCloseNoteDetail = window.closeNoteDetail;
         window.closeNoteDetail = function (...args) {
             activeNoteId = null;
+            // 화면 내 '뒤로' 버튼을 직접 눌러 목록으로 돌아온 경우에도 다음 기기 뒤로가기를 위해 트랩 보강
+            if (!isHandlingPopState) {
+                pushTrapState('notes-list-return');
+            }
             return origCloseNoteDetail.apply(this, args);
         };
         window.closeNoteDetail._isHooked = true;
     }
 
-    // 5. 홈 화면 복귀(goHome) 상태 동기화
+    // 5. 채팅방 닫기(closeChatRoom) 상태 동기화 및 히스토리 가드 보강
+    if (typeof window.closeChatRoom === 'function' && !window.closeChatRoom._isHooked) {
+        const origCloseChatRoom = window.closeChatRoom;
+        window.closeChatRoom = function (...args) {
+            if (typeof activeChatPartner !== 'undefined') {
+                activeChatPartner = null;
+            }
+            if (!isHandlingPopState) {
+                pushTrapState('messages-list-return');
+            }
+            return origCloseChatRoom.apply(this, args);
+        };
+        window.closeChatRoom._isHooked = true;
+    }
+
+    // 6. 홈 화면 복귀(goHome) 상태 동기화
     if (typeof window.goHome === 'function' && !window.goHome._isHooked) {
         const origGoHome = window.goHome;
         window.goHome = function (...args) {
             currentOpenApp = null;
             activeNoteId = null;
+            if (typeof activeChatPartner !== 'undefined') {
+                activeChatPartner = null;
+            }
             return origGoHome.apply(this, args);
         };
         window.goHome._isHooked = true;
@@ -1314,18 +1373,19 @@ window.addEventListener('pageshow', (event) => {
     bindNavigationHooks();
 });
 
-// 2. [핵심] 모바일 브라우저의 'User Activation(사용자 제스처)' 정책 우회
-// 모바일 크롬/안드로이드 웹뷰는 사용자가 화면을 한 번이라도 터치/클릭한 이후에 쌓인 pushState만 뒤로가기로 인정합니다.
-const unlockHistoryOnFirstGesture = () => {
-    ensurePhoneHistoryGuard();
-    pushTrapState('gesture-active');
-    ['pointerdown', 'touchstart', 'click', 'keydown'].forEach((evt) => {
-        window.removeEventListener(evt, unlockHistoryOnFirstGesture, true);
-    });
+// 2. [핵심] 모바일 브라우저(Chrome / PWABuilder TWA)의 'User Activation(사용자 제스처)' 정책 완벽 우회
+// 모바일 Chrome은 사용자가 화면을 터치할 때마다 생성된 pushState만 유효한 뒤로가기 단계로 인정합니다.
+// 따라서 사용자가 앱을 열거나, 메모/채팅 항목을 터치할 때마다 즉시 새로운 히스토리 트랩을 적재합니다.
+const reinforceHistoryOnUserTouch = () => {
+    if (!isGuardInitialized) {
+        ensurePhoneHistoryGuard();
+    }
+    // 사용자가 터치할 때마다 현재 히스토리가 트랩 상태가 아니거나 최소 스택을 유지하도록 1단계 보강
+    pushTrapState('user-touch');
 };
 
-['pointerdown', 'touchstart', 'click', 'keydown'].forEach((evtName) => {
-    window.addEventListener(evtName, unlockHistoryOnFirstGesture, { capture: true, passive: true });
+['pointerdown', 'touchstart', 'click'].forEach((evtName) => {
+    window.addEventListener(evtName, reinforceHistoryOnUserTouch, { capture: true, passive: true });
 });
 
 // 3. 실제 뒤로가기 버튼(popstate 및 hashchange) 감지 및 방어막 즉시 복구
@@ -1334,16 +1394,20 @@ function onBrowserBackDetected() {
     isHandlingPopState = true;
 
     try {
-        // 뒤로가기로 소모된 히스토리 트랩을 즉시 다시 쌓아 다음 뒤로가기에도 앱이 꺼지지 않게 방어
-        pushTrapState('re-guard');
-
-        // 시뮬레이터 내부 단계별 뒤로가기 실행
+        // 1단계: 시뮬레이터 내부 단계별 뒤로가기 실행 (메모 상세 -> 메모 목록 -> 홈 화면)
         handleVirtualBackNavigation();
+
+        // 2단계: 뒤로가기로 소모된 히스토리 트랩을 이중으로 즉시 복구하여
+        // 메모 목록이나 채팅 목록으로 복귀한 직후 다음 뒤로가기에서도 앱이 종료되지 않도록 방어
+        pushTrapState('re-guard-1');
+        setTimeout(() => {
+            pushTrapState('re-guard-2');
+        }, 10);
     } finally {
         // 브라우저 히스토리 반영 타이밍을 고려해 짧은 지연 후 플래그 해제
         setTimeout(() => {
             isHandlingPopState = false;
-        }, 50);
+        }, 60);
     }
 }
 
