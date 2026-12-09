@@ -1154,27 +1154,27 @@ function handleVirtualBackNavigation() {
         return true;
     }
 
-    // 1. 메시지 앱 단계별 뒤로가기: 채팅방 -> 메시지 목록 -> 홈(배경) 화면
+    // 1. 메시지 앱 내부 뒤로가기 (채팅방 -> 메시지 목록 -> 홈 화면)
     if (currentOpenApp === 'messages') {
         if (typeof activeChatPartner !== 'undefined' && activeChatPartner !== null) {
             if (typeof closeChatRoom === 'function') closeChatRoom();
             activeChatPartner = null;
             return true;
         }
-        // 메시지 목록 상태일 때 뒤로가기를 누르면 홈(배경) 화면으로 복귀
+        // 이미 메시지 목록 화면이면 홈(배경) 화면으로 복귀
         if (typeof goHome === 'function') goHome();
         currentOpenApp = null;
         return true;
     }
 
-    // 2. 메모 앱 단계별 뒤로가기: 메모 상세 -> 메모 목록 -> 홈(배경) 화면
+    // 2. 메모 앱 내부 뒤로가기 (메모 상세 -> 메모 목록 -> 홈 화면)
     if (currentOpenApp === 'notes') {
         if (activeNoteId !== null) {
             if (typeof closeNoteDetail === 'function') closeNoteDetail();
             activeNoteId = null;
             return true;
         }
-        // 메모 목록 상태일 때 뒤로가기를 누르면 홈(배경) 화면으로 복귀
+        // 이미 메모 목록 화면이면 홈(배경) 화면으로 복귀
         if (typeof goHome === 'function') goHome();
         currentOpenApp = null;
         return true;
@@ -1239,12 +1239,79 @@ function pushPhoneHistoryState(stateObj) {
     pushTrapState(tag);
 }
 
-// 1. 초기 진입 및 bfcache 복원 시 히스토리 가드 설정
-window.addEventListener('DOMContentLoaded', ensurePhoneHistoryGuard);
+/**
+ * [PWA / TWA 자동 연동 헬퍼]
+ * 기존 HTML의 openApp, openChatRoom, openNoteDetail, closeChatRoom, closeNoteDetail, goHome 함수를
+ * 감싸서 호출 시 자동으로 상태 변수(currentOpenApp, activeNoteId)와 히스토리 트랩을 동기화합니다.
+ */
+function bindNavigationHooks() {
+    // 1. 앱 열기(openApp) 후킹
+    if (typeof window.openApp === 'function' && !window.openApp._isHooked) {
+        const origOpenApp = window.openApp;
+        window.openApp = function (appName, ...args) {
+            currentOpenApp = appName;
+            pushPhoneHistoryState({ screen: appName || 'app' });
+            return origOpenApp.apply(this, [appName, ...args]);
+        };
+        window.openApp._isHooked = true;
+    }
+
+    // 2. 채팅방 열기(openChatRoom) 후킹
+    if (typeof window.openChatRoom === 'function' && !window.openChatRoom._isHooked) {
+        const origOpenChatRoom = window.openChatRoom;
+        window.openChatRoom = function (partnerId, ...args) {
+            currentOpenApp = 'messages';
+            pushPhoneHistoryState({ screen: 'chat' });
+            return origOpenChatRoom.apply(this, [partnerId, ...args]);
+        };
+        window.openChatRoom._isHooked = true;
+    }
+
+    // 3. 메모 상세 열기(openNoteDetail) 후킹
+    if (typeof window.openNoteDetail === 'function' && !window.openNoteDetail._isHooked) {
+        const origOpenNoteDetail = window.openNoteDetail;
+        window.openNoteDetail = function (noteId, ...args) {
+            currentOpenApp = 'notes';
+            activeNoteId = noteId;
+            pushPhoneHistoryState({ screen: 'note-detail' });
+            return origOpenNoteDetail.apply(this, [noteId, ...args]);
+        };
+        window.openNoteDetail._isHooked = true;
+    }
+
+    // 4. 메모 상세 닫기(closeNoteDetail) 상태 동기화
+    if (typeof window.closeNoteDetail === 'function' && !window.closeNoteDetail._isHooked) {
+        const origCloseNoteDetail = window.closeNoteDetail;
+        window.closeNoteDetail = function (...args) {
+            activeNoteId = null;
+            return origCloseNoteDetail.apply(this, args);
+        };
+        window.closeNoteDetail._isHooked = true;
+    }
+
+    // 5. 홈 화면 복귀(goHome) 상태 동기화
+    if (typeof window.goHome === 'function' && !window.goHome._isHooked) {
+        const origGoHome = window.goHome;
+        window.goHome = function (...args) {
+            currentOpenApp = null;
+            activeNoteId = null;
+            return origGoHome.apply(this, args);
+        };
+        window.goHome._isHooked = true;
+    }
+}
+
+// 1. 초기 진입 및 bfcache 복원 시 히스토리 가드 설정 및 기존 함수 자동 연결
+window.addEventListener('DOMContentLoaded', () => {
+    ensurePhoneHistoryGuard();
+    bindNavigationHooks();
+});
+window.addEventListener('load', bindNavigationHooks);
 window.addEventListener('pageshow', (event) => {
     if (event.persisted || !isGuardInitialized) {
         ensurePhoneHistoryGuard();
     }
+    bindNavigationHooks();
 });
 
 // 2. [핵심] 모바일 브라우저의 'User Activation(사용자 제스처)' 정책 우회
