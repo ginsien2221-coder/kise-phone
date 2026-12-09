@@ -2380,7 +2380,7 @@
 
         // 흐림 날씨 플러그인 스위치: true로 설정하면 시간대와 무관하게 '구름 많음(17°)'이 적용되고,
         // false로 설정하면 휴대폰 현재 시간에 따라 낮(07:00~17:59)과 밤(18:00~06:59)이 자동 전환됩니다.
-        const WEATHER_CLOUDY_PLUGIN = false;
+        const WEATHER_CLOUDY_PLUGIN = true;
 
         function getAutoWeatherPeriod() {
             if (WEATHER_CLOUDY_PLUGIN) return 'cloudy';
@@ -2424,7 +2424,7 @@
             } else if (mode === 'cloudy') {
                 section.classList.add('weather-bg-cloudy');
                 if (locationEl) locationEl.textContent = '도쿄 미나토구';
-                if (tempEl) tempEl.textContent = '13°';
+                if (tempEl) tempEl.textContent = '17°';
                 if (condEl) condEl.textContent = '구름 많음';
                 if (decor) {
                     decor.innerHTML = `
@@ -2563,298 +2563,85 @@
 
         syncDockBadges();
     </script>
-</body>
-</html>
+    /**
+     * 안드로이드 PWA / 모바일 브라우저 뒤로가기 완벽 방어 스크립트
+     */
+    (function() {
+        let isHistoryInitialized = false;
+        let lastBackPressTime = 0;
 
-<!DOCTYPE html>
-<html lang="ko">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>모바일 뒤로가기 제어 데모</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        /* 부드러운 화면 전환 및 터치 하이라이트 제거 */
-        * {
-            -webkit-tap-highlight-color: transparent;
-            box-sizing: border-box;
-        }
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-            overscroll-behavior-y: contain; /* 당겨서 새로고침 방지 */
-        }
-        .page-transition {
-            transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s ease;
-        }
-        /* 토스트 메시지 애니메이션 */
-        @keyframes fadeInOut {
-            0% { opacity: 0; transform: translate(-50%, 20px); }
-            15% { opacity: 1; transform: translate(-50%, 0); }
-            85% { opacity: 1; transform: translate(-50%, 0); }
-            100% { opacity: 0; transform: translate(-50%, 20px); }
-        }
-        .toast-animate {
-            animation: fadeInOut 2.2s forwards;
-        }
-    </style>
-</head>
-<body class="bg-slate-100 text-slate-800 h-screen flex flex-col justify-between overflow-hidden select-none">
+        // 1. 안내 토스트 메시지 생성 함수
+        function showExitToast(text) {
+            let toast = document.getElementById('pwa-exit-toast');
+            if (!toast) {
+                toast = document.createElement('div');
+                toast.id = 'pwa-exit-toast';
+                toast.style.cssText = `
+                    position: fixed;
+                    bottom: 48px;
+                    left: 50%;
+                    transform: translateX(-50%);
+                    background: rgba(15, 23, 42, 0.92);
+                    color: #ffffff;
+                    padding: 10px 20px;
+                    border-radius: 9999px;
+                    font-size: 13px;
+                    font-weight: 500;
+                    z-index: 99999;
+                    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+                    transition: opacity 0.25s ease;
+                    white-space: nowrap;
+                    pointer-events: none;
+                `;
+                document.body.appendChild(toast);
+            }
+            toast.textContent = text;
+            toast.style.opacity = '1';
 
-    <!-- 상단 앱 바 -->
-    <header class="bg-white shadow-sm px-4 py-3.5 flex items-center justify-between z-10">
-        <div class="flex items-center gap-3">
-            <!-- 앱 내 뒤로가기 버튼 (홈 화면에서는 숨김) -->
-            <button id="appBackBtn" onclick="triggerAppBack()" class="hidden p-1.5 rounded-full hover:bg-slate-100 active:bg-slate-200 transition">
-                <svg class="w-6 h-6 text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
-                </svg>
-            </button>
-            <h1 id="headerTitle" class="text-lg font-bold text-slate-900">홈 화면</h1>
-        </div>
-        <span class="text-xs font-medium px-2.5 py-1 bg-indigo-50 text-indigo-600 rounded-full">
-            히스토리 깊이: <span id="historyDepth">0</span>
-        </span>
-    </header>
-
-    <!-- 메인 컨텐츠 영역 (화면 전환 시뮬레이션) -->
-    <main class="flex-1 relative overflow-y-auto p-5">
-        
-        <!-- 1. 홈 화면 (Depth 0) -->
-        <section id="view-home" class="space-y-4">
-            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100">
-                <h2 class="text-base font-bold text-slate-800 mb-2">📱 뒤로가기 방지 테스트</h2>
-                <p class="text-sm text-slate-600 leading-relaxed">
-                    안드로이드 기기나 웹뷰 앱에서 <strong>기기의 뒤로가기 버튼</strong>을 눌러보세요. 
-                    하위 페이지나 팝업이 열려 있을 때는 앱이 종료되지 않고 이전 상태로 돌아갑니다.
-                </p>
-            </div>
-
-            <div class="grid grid-cols-1 gap-3">
-                <button onclick="navigateTo('detail', '상세 페이지')" class="w-full bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-semibold py-4 px-5 rounded-xl shadow-sm transition flex justify-between items-center">
-                    <span>1단계: 상세 페이지로 이동</span>
-                    <span>→</span>
-                </button>
-
-                <button onclick="openModal()" class="w-full bg-white hover:bg-slate-50 active:scale-[0.99] text-slate-800 font-semibold py-4 px-5 rounded-xl shadow-sm border border-slate-200 transition flex justify-between items-center">
-                    <span>팝업(모달) 열기</span>
-                    <span class="text-indigo-600 text-sm">열기</span>
-                </button>
-            </div>
-
-            <!-- 로그 확인창 -->
-            <div class="bg-slate-800 text-slate-200 p-4 rounded-xl text-xs font-mono space-y-1.5 mt-6">
-                <div class="text-slate-400 font-sans font-semibold mb-1">시스템 이벤트 로그:</div>
-                <div id="eventLog" class="space-y-1 max-h-36 overflow-y-auto">
-                    <div>> 앱 초기화 완료 (루트 상태)</div>
-                </div>
-            </div>
-        </section>
-
-        <!-- 2. 상세 페이지 (Depth 1) -->
-        <section id="view-detail" class="hidden space-y-4">
-            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 space-y-3">
-                <span class="inline-block px-2.5 py-1 bg-emerald-100 text-emerald-700 text-xs font-bold rounded-md">Depth 1</span>
-                <h2 class="text-xl font-bold text-slate-900">상세 페이지입니다</h2>
-                <p class="text-sm text-slate-600 leading-relaxed">
-                    현재 브라우저 히스토리에 새로운 상태(State)가 추가되었습니다.<br><br>
-                    이제 <strong>휴대폰의 물리/소프트웨어 뒤로가기 버튼</strong>을 누르면 앱이 종료되지 않고 '홈 화면'으로 복귀합니다.
-                </p>
-            </div>
-
-            <button onclick="navigateTo('subdetail', '더 깊은 설정 화면')" class="w-full bg-slate-800 hover:bg-slate-900 active:scale-[0.99] text-white font-semibold py-4 px-5 rounded-xl shadow-sm transition flex justify-between items-center">
-                <span>2단계: 더 깊은 화면으로 이동</span>
-                <span>→</span>
-            </button>
-        </section>
-
-        <!-- 3. 더 깊은 화면 (Depth 2) -->
-        <section id="view-subdetail" class="hidden space-y-4">
-            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 space-y-3">
-                <span class="inline-block px-2.5 py-1 bg-amber-100 text-amber-700 text-xs font-bold rounded-md">Depth 2</span>
-                <h2 class="text-xl font-bold text-slate-900">2단계 하위 화면</h2>
-                <p class="text-sm text-slate-600 leading-relaxed">
-                    뒤로가기를 한 번 누르면 '상세 페이지'로, 두 번 누르면 '홈 화면'으로 이동합니다.
-                </p>
-            </div>
-        </section>
-
-    </main>
-
-    <!-- 팝업(모달) 오버레이 -->
-    <div id="customModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center p-4 backdrop-blur-xs">
-        <div class="bg-white w-full max-w-md rounded-2xl p-6 shadow-xl space-y-4">
-            <h3 class="text-lg font-bold text-slate-900">알림 팝업창</h3>
-            <p class="text-sm text-slate-600">
-                팝업이 열릴 때도 히스토리를 하나 추가해 두면, 사용자가 휴대폰 뒤로가기 버튼을 눌렀을 때 앱이 꺼지지 않고 <strong>팝업만 자연스럽게 닫힙니다.</strong>
-            </p>
-            <div class="flex justify-end gap-2 pt-2">
-                <button onclick="triggerAppBack()" class="w-full py-3 bg-indigo-600 text-white font-semibold rounded-xl active:bg-indigo-700">
-                    확인 (닫기)
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- 뒤로가기 두 번 눌러 종료 안내 토스트 -->
-    <div id="toastContainer"></div>
-
-    <script>
-        /**
-         * ============================================================================
-         * 모바일 앱 내 뒤로가기(Hardware/System Back Button) 핵심 제어 로직
-         * ============================================================================
-         * 원리:
-         * 1. 앱 내 화면 전환이나 모달 오픈 시 `history.pushState()`로 가상 히스토리를 쌓습니다.
-         * 2. 기기의 뒤로가기 버튼을 누르면 브라우저의 `popstate` 이벤트가 발생합니다.
-         * 3. `popstate` 이벤트 리스너에서 현재 상태를 파악하여 이전 UI로 복원합니다.
-         * 4. 최상단(홈) 화면에서는 더미 히스토리를 하나 유지하여 즉시 종료를 막고,
-         *    "한 번 더 누르면 종료됩니다" 토스트를 띄운 뒤 2초 내 재입력 시 종료를 허용합니다.
-         */
-
-        // 상태 관리 객체
-        const appState = {
-            stack: ['home'],      // 현재 화면 스택
-            isModalOpen: false,   // 모달 열림 여부
-            lastBackTime: 0       // 루트 화면에서 뒤로가기 누른 시간 (더블 백 종료용)
-        };
-
-        // 로그 출력 헬퍼
-        function addLog(msg) {
-            const logBox = document.getElementById('eventLog');
-            const time = new Date().toLocaleTimeString('ko-KR', { hour12: false });
-            const div = document.createElement('div');
-            div.textContent = `[${time}] ${msg}`;
-            logBox.prepend(div);
+            clearTimeout(toast.hideTimer);
+            toast.hideTimer = setTimeout(() => {
+                toast.style.opacity = '0';
+            }, 2000);
         }
 
-        // 토스트 메시지 표시 (alert 대신 사용)
-        function showToast(message) {
-            const container = document.getElementById('toastContainer');
-            container.innerHTML = `
-                <div class="fixed bottom-10 left-1/2 bg-slate-900/90 text-white text-sm px-5 py-3 rounded-full shadow-lg z-50 whitespace-nowrap toast-animate">
-                    ${message}
-                </div>
-            `;
+        // 2. 사용자 첫 터치/클릭 시 브라우저 히스토리 방어막 활성화 (핵심!)
+        // 크롬/안드로이드는 사용자 제스처(터치) 이후에 실행된 pushState만 유효하게 인정합니다.
+        function armBackButtonGuard() {
+            if (isHistoryInitialized) return;
+            isHistoryInitialized = true;
+
+            history.replaceState({ state: 'guard' }, '', location.href);
+            history.pushState({ state: 'active' }, '', location.href);
         }
 
-        /**
-         * 1. 초기화: 앱 시작 시 루트 히스토리 설정
-         * 기기 뒤로가기 버튼이 바로 앱을 종료하지 않도록 초기 더미 상태를 하나 밀어 넣습니다.
-         */
-        function initBackHandler() {
-            // 현재 상태를 root로 교체 후, 방어용 가드 상태 추가
-            history.replaceState({ page: 'root_exit_guard' }, '', '');
-            history.pushState({ page: 'home' }, '', '');
-            addLog('초기 방어 히스토리 설정 완료');
-            updateUI();
-        }
+        // 사용자가 화면을 한 번이라도 터치하거나 클릭하는 순간 방어막 가동
+        window.addEventListener('pointerdown', armBackButtonGuard, { once: true });
+        window.addEventListener('touchstart', armBackButtonGuard, { once: true });
 
-        /**
-         * 2. 앱 내 화면 이동 함수
-         * 다른 페이지로 이동할 때마다 history.pushState를 호출합니다.
-         */
-        function navigateTo(pageId, title) {
-            appState.stack.push(pageId);
-            // 브라우저 히스토리에 새로운 기록 추가 (URL은 변경하지 않거나 해시 사용)
-            history.pushState({ page: pageId }, '', `#${pageId}`);
-            
-            document.getElementById('headerTitle').textContent = title;
-            addLog(`화면 이동: ${pageId} (스택: ${appState.stack.length})`);
-            updateUI();
-        }
-
-        /**
-         * 3. 모달(팝업) 열기 함수
-         * 모달이 열릴 때도 뒤로가기로 닫을 수 있게 히스토리를 추가합니다.
-         */
-        function openModal() {
-            if (appState.isModalOpen) return;
-            appState.isModalOpen = true;
-            history.pushState({ modal: true }, '', '#modal');
-            
-            document.getElementById('customModal').classList.remove('hidden');
-            addLog('모달 열림 -> 히스토리 추가');
-        }
-
-        /**
-         * 4. UI 상의 뒤로가기 버튼 클릭 시
-         * 직접 스택을 조작하지 않고 history.back()을 호출하여 popstate 이벤트와 로직을 일원화합니다.
-         */
-        function triggerAppBack() {
-            history.back();
-        }
-
-        /**
-         * 5. 핵심: 기기 뒤로가기 버튼 감지 이벤트 (popstate)
-         * 휴대폰의 뒤로가기 버튼이나 스와이프 백 제스처 시 이 함수가 자동 실행됩니다.
-         */
+        // 3. 기기 뒤로가기 버튼 감지 (popstate)
         window.addEventListener('popstate', function(event) {
-            // 케이스 A: 모달이 열려있는 경우 -> 모달만 닫기
-            if (appState.isModalOpen) {
-                appState.isModalOpen = false;
-                document.getElementById('customModal').classList.add('hidden');
-                addLog('기기 뒤로가기 감지 -> 모달 닫음');
+            // [1단계] 만약 현재 열려있는 하위 앱/모달 창이 있다면 여기서 닫기 처리
+            // 예: openAppModal 등이 열려있는지 확인 후 닫기
+            const activeAppModal = document.querySelector('.app-window:not(.hidden), [data-modal-open="true"]');
+            if (activeAppModal) {
+                activeAppModal.classList.add('hidden');
+                // 닫은 후에도 앱이 종료되지 않도록 다시 히스토리 유지
+                history.pushState({ state: 'active' }, '', location.href);
                 return;
             }
 
-            // 케이스 B: 하위 페이지에 있는 경우 -> 이전 페이지로 복귀
-            if (appState.stack.length > 1) {
-                const poppedPage = appState.stack.pop();
-                const currentPage = appState.stack[appState.stack.length - 1];
-                
-                // 헤더 타이틀 복원
-                const titles = { 'home': '홈 화면', 'detail': '상세 페이지' };
-                document.getElementById('headerTitle').textContent = titles[currentPage] || '홈 화면';
-                
-                addLog(`기기 뒤로가기 감지 -> ${poppedPage}에서 ${currentPage}로 복귀`);
-                updateUI();
-                return;
-            }
-
-            // 케이스 C: 최상단(홈) 화면에서 뒤로가기를 누른 경우
-            if (appState.stack.length === 1) {
-                const now = Date.now();
-                // 2초 이내에 뒤로가기를 두 번 누른 경우 -> 실제 앱 종료 허용
-                if (now - appState.lastBackTime < 2000) {
-                    addLog('2초 내 재입력 -> 앱 종료 허용');
-                    // 하이브리드 앱(Capacitor/Cordova/Android WebView)인 경우 네이티브 종료 브릿지 호출 가능
-                    // 예: if (window.AndroidBridge) window.AndroidBridge.closeApp();
-                    history.back(); 
-                } else {
-                    // 첫 번째 뒤로가기: 종료를 막고 다시 히스토리를 채워 넣은 뒤 안내 토스트 출력
-                    appState.lastBackTime = now;
-                    history.pushState({ page: 'home' }, '', '');
-                    showToast("'뒤로' 버튼을 한 번 더 누르면 종료됩니다.");
-                    addLog('홈에서 뒤로가기 감지 -> 종료 방어 및 토스트 표시');
-                }
+            // [2단계] 홈 화면이나 잠금화면(최상위)일 때 2번 눌러 종료 처리
+            const now = Date.now();
+            if (now - lastBackPressTime < 2000) {
+                // 2초 안에 한 번 더 눌렀을 때 -> 실제 종료 허용
+                history.back();
+            } else {
+                // 첫 번째 누름 -> 히스토리를 다시 채워 종료를 막고 안내 메시지 출력
+                lastBackPressTime = now;
+                history.pushState({ state: 'active' }, '', location.href);
+                showExitToast("'뒤로' 버튼을 한 번 더 누르면 종료됩니다.");
             }
         });
-
-        // 현재 스택 상태에 맞춰 화면 렌더링 업데이트
-        function updateUI() {
-            const currentPage = appState.stack[appState.stack.length - 1];
-            
-            // 모든 섹션 숨김 후 현재 페이지 표시
-            ['home', 'detail', 'subdetail'].forEach(id => {
-                const el = document.getElementById(`view-${id}`);
-                if (el) {
-                    if (id === currentPage) el.classList.remove('hidden');
-                    else el.classList.add('hidden');
-                }
-            });
-
-            // 상단 뒤로가기 버튼 표시 여부 & 깊이 업데이트
-            const backBtn = document.getElementById('appBackBtn');
-            if (appState.stack.length > 1) {
-                backBtn.classList.remove('hidden');
-            } else {
-                backBtn.classList.add('hidden');
-            }
-            document.getElementById('historyDepth').textContent = appState.stack.length - 1;
-        }
-
-        // 페이지 로드 시 실행
-        window.addEventListener('DOMContentLoaded', initBackHandler);
-    </script>
+    })()
 </body>
 </html>
