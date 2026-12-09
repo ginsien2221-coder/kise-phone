@@ -2424,7 +2424,7 @@
             } else if (mode === 'cloudy') {
                 section.classList.add('weather-bg-cloudy');
                 if (locationEl) locationEl.textContent = '도쿄 미나토구';
-                if (tempEl) tempEl.textContent = '17°';
+                if (tempEl) tempEl.textContent = '13°';
                 if (condEl) condEl.textContent = '구름 많음';
                 if (decor) {
                     decor.innerHTML = `
@@ -2563,85 +2563,113 @@
 
         syncDockBadges();
     </script>
-    /**
-     * 안드로이드 PWA / 모바일 브라우저 뒤로가기 완벽 방어 스크립트
-     */
-    (function() {
-        let isHistoryInitialized = false;
-        let lastBackPressTime = 0;
+    <!-- ... existing code ... -->
+    <!-- 뒤로가기 두 번 눌러 종료 안내 토스트 -->
+    <div id="pwa-exit-toast" class="fixed bottom-12 left-1/2 -translate-x-1/2 bg-slate-900/90 text-white text-xs font-medium px-5 py-2.5 rounded-full shadow-lg z-[99999] opacity-0 pointer-events-none transition-opacity duration-200 whitespace-nowrap">
+        '뒤로' 버튼을 한 번 더 누르면 종료됩니다.
+    </div>
 
-        // 1. 안내 토스트 메시지 생성 함수
-        function showExitToast(text) {
-            let toast = document.getElementById('pwa-exit-toast');
-            if (!toast) {
-                toast = document.createElement('div');
-                toast.id = 'pwa-exit-toast';
-                toast.style.cssText = `
-                    position: fixed;
-                    bottom: 48px;
-                    left: 50%;
-                    transform: translateX(-50%);
-                    background: rgba(15, 23, 42, 0.92);
-                    color: #ffffff;
-                    padding: 10px 20px;
-                    border-radius: 9999px;
-                    font-size: 13px;
-                    font-weight: 500;
-                    z-index: 99999;
-                    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
-                    transition: opacity 0.25s ease;
-                    white-space: nowrap;
-                    pointer-events: none;
-                `;
-                document.body.appendChild(toast);
-            }
-            toast.textContent = text;
-            toast.style.opacity = '1';
+    <script>
+        /**
+         * ============================================================================
+         * PWABuilder (Android TWA) 전용 뒤로가기 완벽 방어 및 화면 상태 동기화 스크립트
+         * ============================================================================
+         */
+        (function() {
+            let isGuardArmed = false;
+            let lastBackTime = 0;
+            let toastTimer = null;
 
-            clearTimeout(toast.hideTimer);
-            toast.hideTimer = setTimeout(() => {
-                toast.style.opacity = '0';
-            }, 2000);
-        }
-
-        // 2. 사용자 첫 터치/클릭 시 브라우저 히스토리 방어막 활성화 (핵심!)
-        // 크롬/안드로이드는 사용자 제스처(터치) 이후에 실행된 pushState만 유효하게 인정합니다.
-        function armBackButtonGuard() {
-            if (isHistoryInitialized) return;
-            isHistoryInitialized = true;
-
-            history.replaceState({ state: 'guard' }, '', location.href);
-            history.pushState({ state: 'active' }, '', location.href);
-        }
-
-        // 사용자가 화면을 한 번이라도 터치하거나 클릭하는 순간 방어막 가동
-        window.addEventListener('pointerdown', armBackButtonGuard, { once: true });
-        window.addEventListener('touchstart', armBackButtonGuard, { once: true });
-
-        // 3. 기기 뒤로가기 버튼 감지 (popstate)
-        window.addEventListener('popstate', function(event) {
-            // [1단계] 만약 현재 열려있는 하위 앱/모달 창이 있다면 여기서 닫기 처리
-            // 예: openAppModal 등이 열려있는지 확인 후 닫기
-            const activeAppModal = document.querySelector('.app-window:not(.hidden), [data-modal-open="true"]');
-            if (activeAppModal) {
-                activeAppModal.classList.add('hidden');
-                // 닫은 후에도 앱이 종료되지 않도록 다시 히스토리 유지
-                history.pushState({ state: 'active' }, '', location.href);
-                return;
+            // 토스트 안내 메시지 출력
+            function showExitToast(msg) {
+                const toast = document.getElementById('pwa-exit-toast');
+                if (!toast) return;
+                if (msg) toast.textContent = msg;
+                toast.style.opacity = '1';
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    toast.style.opacity = '0';
+                }, 2000);
             }
 
-            // [2단계] 홈 화면이나 잠금화면(최상위)일 때 2번 눌러 종료 처리
-            const now = Date.now();
-            if (now - lastBackPressTime < 2000) {
-                // 2초 안에 한 번 더 눌렀을 때 -> 실제 종료 허용
-                history.back();
-            } else {
-                // 첫 번째 누름 -> 히스토리를 다시 채워 종료를 막고 안내 메시지 출력
-                lastBackPressTime = now;
-                history.pushState({ state: 'active' }, '', location.href);
-                showExitToast("'뒤로' 버튼을 한 번 더 누르면 종료됩니다.");
+            // 1. 브라우저 히스토리 가드 설정 (사용자 첫 터치 및 화면 전환 시 호출)
+            // Android TWA는 사용자 인터랙션 이후에 실행된 pushState만 뒤로가기 방어 대상으로 인정합니다.
+            function armHistoryGuard(stateName = 'active') {
+                if (!isGuardArmed) {
+                    isGuardArmed = true;
+                    history.replaceState({ view: 'exit_guard' }, '', location.href);
+                    history.pushState({ view: stateName }, '', location.href);
+                } else {
+                    history.pushState({ view: stateName }, '', location.href);
+                }
             }
-        });
-    })()
+
+            // 화면 어디든 첫 터치/클릭 시 즉시 뒤로가기 방어막 가동
+            window.addEventListener('pointerdown', () => armHistoryGuard('lock'), { once: true });
+            window.addEventListener('touchstart', () => armHistoryGuard('lock'), { once: true });
+
+            // 2. 기존 unlockDevice 함수가 있다면 감싸서(Wrapping) 홈 화면 진입 시 히스토리 추가
+            const originalUnlock = window.unlockDevice;
+            window.unlockDevice = function(...args) {
+                if (typeof originalUnlock === 'function') {
+                    originalUnlock.apply(this, args);
+                } else {
+                    // 기본 잠금해제 UI 전환 처리 (필요시 기존 로직과 호환)
+                    const lockEl = document.getElementById('lock-screen');
+                    const homeEl = document.getElementById('home-screen');
+                    if (lockEl) lockEl.classList.add('hidden');
+                    if (homeEl) {
+                        homeEl.classList.remove('hidden');
+                        homeEl.classList.add('flex');
+                    }
+                }
+                // 홈 화면으로 넘어갈 때 뒤로가기 히스토리 1단계 추가
+                armHistoryGuard('home');
+            };
+
+            // 3. 안드로이드 기기 뒤로가기(popstate) 감지 핸들러
+            window.addEventListener('popstate', function(event) {
+                const lockScreen = document.getElementById('lock-screen');
+                const homeScreen = document.getElementById('home-screen');
+
+                // [1단계] 홈 화면 위에 별도의 앱 창/모달이 열려 있는지 확인
+                // (향후 앱 화면을 추가하실 때 id="active-app-view" 또는 class="app-modal" 등을 사용하시면 자동 감지됩니다)
+                const openAppViews = document.querySelectorAll('[data-app-open="true"], .app-view:not(.hidden), .modal-view:not(.hidden)');
+                if (openAppViews.length > 0) {
+                    openAppViews.forEach(el => {
+                        el.classList.add('hidden');
+                        el.removeAttribute('data-app-open');
+                    });
+                    // 앱을 닫은 뒤에도 홈 화면에서 앱이 종료되지 않도록 히스토리 재충전
+                    history.pushState({ view: 'home' }, '', location.href);
+                    return;
+                }
+
+                // [2단계] 현재 홈 화면이 열려 있는 상태라면 -> 앱 종료 대신 '잠금화면'으로 복귀
+                const isHomeVisible = homeScreen && !homeScreen.classList.contains('hidden');
+                if (isHomeVisible) {
+                    homeScreen.classList.add('hidden');
+                    homeScreen.classList.remove('flex');
+                    if (lockScreen) lockScreen.classList.remove('hidden');
+
+                    // 잠금화면 상태로 히스토리 재충전
+                    history.pushState({ view: 'lock' }, '', location.href);
+                    return;
+                }
+
+                // [3단계] 최상위 잠금화면 상태일 때 -> 2번 눌러 종료 처리
+                const now = Date.now();
+                if (now - lastBackTime < 2000) {
+                    // 2초 이내 재입력: 실제 종료 허용
+                    history.back();
+                } else {
+                    // 첫 번째 입력: 종료를 막고 히스토리를 다시 채운 뒤 토스트 메시지 출력
+                    lastBackTime = now;
+                    history.pushState({ view: 'lock' }, '', location.href);
+                    showExitToast("'뒤로' 버튼을 한 번 더 누르면 종료됩니다.");
+                }
+            });
+        })();
+    </script>
 </body>
 </html>
