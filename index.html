@@ -1142,90 +1142,38 @@
 let currentOpenApp = null;
 let activeNoteId = null;
 let isHandlingPopState = false;
-let isGuardInitialized = false;
-
-/**
- * 현재 시뮬레이터 내부 단계에 맞는 단일 단계 뒤로가기 동작을 실행합니다.
- * @returns {boolean} 내부 네비게이션 처리 여부
- */
-function handleVirtualBackNavigation() {
-    // 잠금 화면 상태일 때는 앱 종료를 막기 위해 true 반환
-    if (typeof isUnlocked !== 'undefined' && !isUnlocked) {
-        return true;
-    }
-
     // 1. 메시지 앱 내부 뒤로가기 (채팅방 -> 메시지 목록 -> 홈 화면)
     if (currentOpenApp === 'messages') {
+        // 1-1. 메시지 채팅방 열려 있으면 메시지 목록으로 복귀
         if (typeof activeChatPartner !== 'undefined' && activeChatPartner !== null) {
             if (typeof closeChatRoom === 'function') closeChatRoom();
-            activeChatPartner = null;
             return true;
         }
-        // 이미 메시지 목록 화면이면 홈(배경) 화면으로 복귀
+        // 1-2. 메시지 목록 화면이면 홈(배경) 화면으로 복귀
         if (typeof goHome === 'function') goHome();
-        currentOpenApp = null;
         return true;
     }
 
     // 2. 메모 앱 내부 뒤로가기 (메모 상세 -> 메모 목록 -> 홈 화면)
     if (currentOpenApp === 'notes') {
+        // 2-1. 메모 상세 화면 열려 있으면 메모 목록으로 복귀
         if (activeNoteId !== null) {
             if (typeof closeNoteDetail === 'function') closeNoteDetail();
-            activeNoteId = null;
             return true;
         }
-        // 이미 메모 목록 화면이면 홈(배경) 화면으로 복귀
+        // 2-2. 메모 목록 화면이면 홈(배경) 화면으로 복귀
         if (typeof goHome === 'function') goHome();
-        currentOpenApp = null;
         return true;
     }
 
     // 3. 그 외 앱이 열려 있으면 홈(배경) 화면으로 복귀
     if (currentOpenApp !== null) {
         if (typeof goHome === 'function') goHome();
-        currentOpenApp = null;
         return true;
     }
 
     // 4. 이미 홈 화면일 때도 앱이 종료되지 않고 홈 화면 유지
     return true;
-}
-
-/**
- * 실제 DOM 상태를 직접 검사하여 메모 상세 화면이 열려 있는지 판별합니다.
- * (함수명이 다르거나 인라인 이벤트로 상세 화면이 열린 경우에도 정확히 감지)
- */
-function isNoteDetailCurrentlyOpen() {
-    if (activeNoteId !== null) return true;
-    const detailSelectors = [
-        '#noteDetailView', '#note-detail-view', '#noteDetail', '#note-detail',
-        '.note-detail-view', '.note-detail', '[data-view="note-detail"]'
-    ];
-    for (const sel of detailSelectors) {
-        const el = document.querySelector(sel);
-        if (el && !el.classList.contains('hidden') && el.style.display !== 'none' && el.offsetParent !== null) {
-            return true;
-        }
-    }
-    return false;
-}
-
-/**
- * 실제 DOM 상태를 직접 검사하여 채팅방 화면이 열려 있는지 판별합니다.
- */
-function isChatRoomCurrentlyOpen() {
-    if (typeof activeChatPartner !== 'undefined' && activeChatPartner !== null) return true;
-    const chatSelectors = [
-        '#chatRoomView', '#chat-room-view', '#chatRoom', '#chat-room',
-        '.chat-room-view', '.chat-room', '[data-view="chat-room"]'
-    ];
-    for (const sel of chatSelectors) {
-        const el = document.querySelector(sel);
-        if (el && !el.classList.contains('hidden') && el.style.display !== 'none' && el.offsetParent !== null) {
-            return true;
-        }
-    }
-    return false;
 }
 
 /**
@@ -1276,116 +1224,26 @@ function pushPhoneHistoryState(stateObj) {
     pushTrapState(tag);
 }
 
-/**
- * [PWA / TWA 자동 연동 헬퍼]
- * 기존 HTML의 openApp, openChatRoom, openNoteDetail, closeChatRoom, closeNoteDetail, goHome 함수를
- * 감싸서 호출 시 자동으로 상태 변수(currentOpenApp, activeNoteId)와 히스토리 트랩을 동기화합니다.
- */
-function bindNavigationHooks() {
-    // 1. 앱 열기(openApp) 후킹
-    if (typeof window.openApp === 'function' && !window.openApp._isHooked) {
-        const origOpenApp = window.openApp;
-        window.openApp = function (appName, ...args) {
-            currentOpenApp = appName;
-            pushPhoneHistoryState({ screen: appName || 'app' });
-            return origOpenApp.apply(this, [appName, ...args]);
-        };
-        window.openApp._isHooked = true;
-    }
-
-    // 2. 채팅방 열기(openChatRoom) 후킹
-    if (typeof window.openChatRoom === 'function' && !window.openChatRoom._isHooked) {
-        const origOpenChatRoom = window.openChatRoom;
-        window.openChatRoom = function (partnerId, ...args) {
-            currentOpenApp = 'messages';
-            pushPhoneHistoryState({ screen: 'chat' });
-            return origOpenChatRoom.apply(this, [partnerId, ...args]);
-        };
-        window.openChatRoom._isHooked = true;
-    }
-
-    // 3. 메모 상세 열기(openNoteDetail) 후킹
-    if (typeof window.openNoteDetail === 'function' && !window.openNoteDetail._isHooked) {
-        const origOpenNoteDetail = window.openNoteDetail;
-        window.openNoteDetail = function (noteId, ...args) {
-            currentOpenApp = 'notes';
-            activeNoteId = (noteId !== undefined && noteId !== null) ? noteId : 'opened';
-            pushPhoneHistoryState({ screen: 'note-detail' });
-            return origOpenNoteDetail.apply(this, [noteId, ...args]);
-        };
-        window.openNoteDetail._isHooked = true;
-    }
-
-    // 4. 메모 상세 닫기(closeNoteDetail) 상태 동기화 및 히스토리 가드 보강
-    if (typeof window.closeNoteDetail === 'function' && !window.closeNoteDetail._isHooked) {
-        const origCloseNoteDetail = window.closeNoteDetail;
-        window.closeNoteDetail = function (...args) {
-            activeNoteId = null;
-            // 화면 내 '뒤로' 버튼을 직접 눌러 목록으로 돌아온 경우에도 다음 기기 뒤로가기를 위해 트랩 보강
-            if (!isHandlingPopState) {
-                pushTrapState('notes-list-return');
-            }
-            return origCloseNoteDetail.apply(this, args);
-        };
-        window.closeNoteDetail._isHooked = true;
-    }
-
-    // 5. 채팅방 닫기(closeChatRoom) 상태 동기화 및 히스토리 가드 보강
-    if (typeof window.closeChatRoom === 'function' && !window.closeChatRoom._isHooked) {
-        const origCloseChatRoom = window.closeChatRoom;
-        window.closeChatRoom = function (...args) {
-            if (typeof activeChatPartner !== 'undefined') {
-                activeChatPartner = null;
-            }
-            if (!isHandlingPopState) {
-                pushTrapState('messages-list-return');
-            }
-            return origCloseChatRoom.apply(this, args);
-        };
-        window.closeChatRoom._isHooked = true;
-    }
-
-    // 6. 홈 화면 복귀(goHome) 상태 동기화
-    if (typeof window.goHome === 'function' && !window.goHome._isHooked) {
-        const origGoHome = window.goHome;
-        window.goHome = function (...args) {
-            currentOpenApp = null;
-            activeNoteId = null;
-            if (typeof activeChatPartner !== 'undefined') {
-                activeChatPartner = null;
-            }
-            return origGoHome.apply(this, args);
-        };
-        window.goHome._isHooked = true;
-    }
-}
-
-// 1. 초기 진입 및 bfcache 복원 시 히스토리 가드 설정 및 기존 함수 자동 연결
-window.addEventListener('DOMContentLoaded', () => {
-    ensurePhoneHistoryGuard();
-    bindNavigationHooks();
-});
-window.addEventListener('load', bindNavigationHooks);
+// 1. 초기 진입 및 bfcache 복원 시 히스토리 가드 설정
+window.addEventListener('DOMContentLoaded', ensurePhoneHistoryGuard);
 window.addEventListener('pageshow', (event) => {
     if (event.persisted || !isGuardInitialized) {
         ensurePhoneHistoryGuard();
     }
-    bindNavigationHooks();
 });
 
-// 2. [핵심] 모바일 브라우저(Chrome / PWABuilder TWA)의 'User Activation(사용자 제스처)' 정책 완벽 우회
-// 모바일 Chrome은 사용자가 화면을 터치할 때마다 생성된 pushState만 유효한 뒤로가기 단계로 인정합니다.
-// 따라서 사용자가 앱을 열거나, 메모/채팅 항목을 터치할 때마다 즉시 새로운 히스토리 트랩을 적재합니다.
-const reinforceHistoryOnUserTouch = () => {
-    if (!isGuardInitialized) {
-        ensurePhoneHistoryGuard();
-    }
-    // 사용자가 터치할 때마다 현재 히스토리가 트랩 상태가 아니거나 최소 스택을 유지하도록 1단계 보강
-    pushTrapState('user-touch');
+// 2. [핵심] 모바일 브라우저의 'User Activation(사용자 제스처)' 정책 우회
+// 모바일 크롬/안드로이드 웹뷰는 사용자가 화면을 한 번이라도 터치/클릭한 이후에 쌓인 pushState만 뒤로가기로 인정합니다.
+const unlockHistoryOnFirstGesture = () => {
+    ensurePhoneHistoryGuard();
+    pushTrapState('gesture-active');
+    ['pointerdown', 'touchstart', 'click', 'keydown'].forEach((evt) => {
+        window.removeEventListener(evt, unlockHistoryOnFirstGesture, true);
+    });
 };
 
-['pointerdown', 'touchstart', 'click'].forEach((evtName) => {
-    window.addEventListener(evtName, reinforceHistoryOnUserTouch, { capture: true, passive: true });
+['pointerdown', 'touchstart', 'click', 'keydown'].forEach((evtName) => {
+    window.addEventListener(evtName, unlockHistoryOnFirstGesture, { capture: true, passive: true });
 });
 
 // 3. 실제 뒤로가기 버튼(popstate 및 hashchange) 감지 및 방어막 즉시 복구
@@ -1394,20 +1252,16 @@ function onBrowserBackDetected() {
     isHandlingPopState = true;
 
     try {
-        // 1단계: 시뮬레이터 내부 단계별 뒤로가기 실행 (메모 상세 -> 메모 목록 -> 홈 화면)
-        handleVirtualBackNavigation();
+        // 뒤로가기로 소모된 히스토리 트랩을 즉시 다시 쌓아 다음 뒤로가기에도 앱이 꺼지지 않게 방어
+        pushTrapState('re-guard');
 
-        // 2단계: 뒤로가기로 소모된 히스토리 트랩을 이중으로 즉시 복구하여
-        // 메모 목록이나 채팅 목록으로 복귀한 직후 다음 뒤로가기에서도 앱이 종료되지 않도록 방어
-        pushTrapState('re-guard-1');
-        setTimeout(() => {
-            pushTrapState('re-guard-2');
-        }, 10);
+        // 시뮬레이터 내부 단계별 뒤로가기 실행
+        handleVirtualBackNavigation();
     } finally {
         // 브라우저 히스토리 반영 타이밍을 고려해 짧은 지연 후 플래그 해제
         setTimeout(() => {
             isHandlingPopState = false;
-        }, 60);
+        }, 50);
     }
 }
 
