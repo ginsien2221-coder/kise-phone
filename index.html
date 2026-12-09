@@ -1229,8 +1229,7 @@ function initBaseHistoryGuard() {
     try {
         const currentState = window.history.state;
         if (!currentState || !currentState.appGuard) {
-            window.history.replaceState({ appGuard: true, step: 'exit-boundary' }, '', window.location.href);
-            pushValidHistoryStep('home');
+            window.history.replaceState({ appGuard: true, step: 'home' }, '', window.location.href);
         }
         isBaseGuardInitialized = true;
     } catch (e) {
