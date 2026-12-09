@@ -1156,9 +1156,9 @@ function handleVirtualBackNavigation() {
 
     // 1. 메시지 앱 내부 뒤로가기 (채팅방 -> 메시지 목록 -> 홈 화면)
     if (currentOpenApp === 'messages') {
-        if (isChatRoomCurrentlyOpen()) {
+        if (typeof activeChatPartner !== 'undefined' && activeChatPartner !== null) {
             if (typeof closeChatRoom === 'function') closeChatRoom();
-            if (typeof activeChatPartner !== 'undefined') activeChatPartner = null;
+            activeChatPartner = null;
             return true;
         }
         // 이미 메시지 목록 화면이면 홈(배경) 화면으로 복귀
@@ -1169,7 +1169,7 @@ function handleVirtualBackNavigation() {
 
     // 2. 메모 앱 내부 뒤로가기 (메모 상세 -> 메모 목록 -> 홈 화면)
     if (currentOpenApp === 'notes') {
-        if (isNoteDetailCurrentlyOpen()) {
+        if (activeNoteId !== null) {
             if (typeof closeNoteDetail === 'function') closeNoteDetail();
             activeNoteId = null;
             return true;
@@ -1298,9 +1298,6 @@ function bindNavigationHooks() {
         const origOpenChatRoom = window.openChatRoom;
         window.openChatRoom = function (partnerId, ...args) {
             currentOpenApp = 'messages';
-            if (typeof activeChatPartner !== 'undefined') {
-                activeChatPartner = (partnerId !== undefined && partnerId !== null) ? partnerId : 'opened';
-            }
             pushPhoneHistoryState({ screen: 'chat' });
             return origOpenChatRoom.apply(this, [partnerId, ...args]);
         };
@@ -1379,19 +1376,12 @@ window.addEventListener('pageshow', (event) => {
 // 2. [핵심] 모바일 브라우저(Chrome / PWABuilder TWA)의 'User Activation(사용자 제스처)' 정책 완벽 우회
 // 모바일 Chrome은 사용자가 화면을 터치할 때마다 생성된 pushState만 유효한 뒤로가기 단계로 인정합니다.
 // 따라서 사용자가 앱을 열거나, 메모/채팅 항목을 터치할 때마다 즉시 새로운 히스토리 트랩을 적재합니다.
-let lastTouchTrapTime = 0;
 const reinforceHistoryOnUserTouch = () => {
-    const now = Date.now();
-    // 한 번의 터치에서 pointerdown -> touchstart -> click이 연속 발생해 히스토리가 과도하게 쌓이는 것 방지
-    if (now - lastTouchTrapTime < 250) return;
-    lastTouchTrapTime = now;
-
     if (!isGuardInitialized) {
         ensurePhoneHistoryGuard();
     }
-    // 사용자가 터치할 때마다 최소 2단계의 유효한 사용자 제스처 기반 히스토리 트랩 확보
-    pushTrapState('user-touch-1');
-    pushTrapState('user-touch-2');
+    // 사용자가 터치할 때마다 현재 히스토리가 트랩 상태가 아니거나 최소 스택을 유지하도록 1단계 보강
+    pushTrapState('user-touch');
 };
 
 ['pointerdown', 'touchstart', 'click'].forEach((evtName) => {
