@@ -1185,8 +1185,8 @@ function handleVirtualBackNavigation() {
         return true;
     }
 
-    // 4. 이미 홈 화면일 때는 뒤로가기 방어를 해제하고 앱 종료 허용
-    return false;
+    // 4. 이미 홈 화면일 때도 앱이 종료되지 않고 홈 화면 유지
+    return true;
 }
 
 /**
