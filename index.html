@@ -1154,15 +1154,28 @@ function handleVirtualBackNavigation() {
         return true;
     }
 
-    // 1. 메시지 채팅방 열려 있으면 메시지 목록으로 복귀
-    if (currentOpenApp === 'messages' && typeof activeChatPartner !== 'undefined' && activeChatPartner !== null) {
-        if (typeof closeChatRoom === 'function') closeChatRoom();
+    // 1. 메시지 앱 단계별 복귀: 채팅방 -> 메시지 목록 -> 홈(배경) 화면
+    if (currentOpenApp === 'messages') {
+        if (typeof activeChatPartner !== 'undefined' && activeChatPartner !== null) {
+            if (typeof closeChatRoom === 'function') closeChatRoom();
+            return true;
+        }
+        // 이미 메시지 목록 화면이면 홈(배경) 화면으로 복귀
+        if (typeof goHome === 'function') goHome();
+        currentOpenApp = null;
         return true;
     }
 
-    // 2. 메모 상세 화면 열려 있으면 메모 목록으로 복귀
-    if (currentOpenApp === 'notes' && activeNoteId !== null) {
-        if (typeof closeNoteDetail === 'function') closeNoteDetail();
+    // 2. 메모 앱 단계별 복귀: 메모 상세 -> 메모 목록 -> 홈(배경) 화면
+    if (currentOpenApp === 'notes') {
+        if (activeNoteId !== null) {
+            if (typeof closeNoteDetail === 'function') closeNoteDetail();
+            activeNoteId = null;
+            return true;
+        }
+        // 이미 메모 목록 화면이면 홈(배경) 화면으로 복귀
+        if (typeof goHome === 'function') goHome();
+        currentOpenApp = null;
         return true;
     }
 
@@ -1172,8 +1185,8 @@ function handleVirtualBackNavigation() {
         return true;
     }
 
-    // 4. 이미 홈 화면일 때도 앱이 종료되지 않고 홈 화면 유지
-    return true;
+    // 4. 이미 홈 화면일 때는 뒤로가기 방어를 해제하고 앱 종료 허용
+    return false;
 }
 
 /**
