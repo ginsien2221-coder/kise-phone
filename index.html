@@ -1140,7 +1140,21 @@
 
 // 실제 기기 뒤로가기 버튼 제어를 위한 상태 변수
 let currentOpenApp = null;
-    // 1. 메시지 앱 단계별 복귀: 채팅방 -> 메시지 목록 -> 홈(배경) 화면
+let activeNoteId = null;
+let isHandlingPopState = false;
+let isGuardInitialized = false;
+
+/**
+ * 현재 시뮬레이터 내부 단계에 맞는 단일 단계 뒤로가기 동작을 실행합니다.
+ * @returns {boolean} 내부 네비게이션 처리 여부
+ */
+function handleVirtualBackNavigation() {
+    // 잠금 화면 상태일 때는 앱 종료를 막기 위해 true 반환
+    if (typeof isUnlocked !== 'undefined' && !isUnlocked) {
+        return true;
+    }
+
+     // 1. 메시지 앱 단계별 복귀: 채팅방 -> 메시지 목록 -> 홈(배경) 화면
     if (currentOpenApp === 'messages') {
         if (typeof activeChatPartner !== 'undefined' && activeChatPartner !== null) {
             if (typeof closeChatRoom === 'function') closeChatRoom();
@@ -1168,7 +1182,6 @@ let currentOpenApp = null;
     // 3. 그 외 앱이 열려 있으면 홈(배경) 화면으로 복귀
     if (currentOpenApp !== null) {
         if (typeof goHome === 'function') goHome();
-        currentOpenApp = null;
         return true;
     }
 
@@ -1229,7 +1242,19 @@ function pushPhoneHistoryState(stateObj) {
  * 기존 HTML의 openApp, openChatRoom, openNoteDetail, closeChatRoom, closeNoteDetail, goHome 함수를
  * 감싸서 호출 시 자동으로 상태 변수(currentOpenApp, activeNoteId)와 히스토리 트랩을 동기화합니다.
  */
-    // 2. 채팅방 열기(openChatRoom) 및 닫기(closeChatRoom) 후킹
+function bindNavigationHooks() {
+    // 1. 앱 열기(openApp) 후킹
+    if (typeof window.openApp === 'function' && !window.openApp._isHooked) {
+        const origOpenApp = window.openApp;
+        window.openApp = function (appName, ...args) {
+            currentOpenApp = appName;
+            pushPhoneHistoryState({ screen: appName || 'app' });
+            return origOpenApp.apply(this, [appName, ...args]);
+        };
+        window.openApp._isHooked = true;
+    }
+
+    // 2. 채팅방 열기(openChatRoom) 후킹
     if (typeof window.openChatRoom === 'function' && !window.openChatRoom._isHooked) {
         const origOpenChatRoom = window.openChatRoom;
         window.openChatRoom = function (partnerId, ...args) {
@@ -1238,18 +1263,6 @@ function pushPhoneHistoryState(stateObj) {
             return origOpenChatRoom.apply(this, [partnerId, ...args]);
         };
         window.openChatRoom._isHooked = true;
-    }
-
-    if (typeof window.closeChatRoom === 'function' && !window.closeChatRoom._isHooked) {
-        const origCloseChatRoom = window.closeChatRoom;
-        window.closeChatRoom = function (...args) {
-            const res = origCloseChatRoom.apply(this, args);
-            if (typeof window.activeChatPartner !== 'undefined') {
-                window.activeChatPartner = null;
-            }
-            return res;
-        };
-        window.closeChatRoom._isHooked = true;
     }
 
     // 3. 메모 상세 열기(openNoteDetail) 후킹
