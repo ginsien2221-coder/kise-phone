@@ -2565,3 +2565,65 @@
     </script>
 </body>
 </html>
+
+package com.example.myapp
+
+import android.os.Bundle
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
+import androidx.appcompat.app.AppCompatActivity
+
+class MainActivity : AppCompatActivity() {
+
+    private lateinit var webView: WebView
+    private var backPressedTime: Long = 0 // 두 번 눌러 종료하기 위한 시간 저장 변수
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+
+        // 웹뷰를 사용하는 경우 초기화 예시
+        webView = findViewById(R.id.webView)
+        webView.webViewClient = WebViewClient()
+        webView.settings.javaScriptEnabled = true
+        webView.loadUrl("https://www.example.com")
+
+        // 최신 안드로이드(AndroidX) 권장 뒤로가기 처리 방식 등록
+        setupBackPressedHandler()
+    }
+
+    /**
+     * 뒤로가기 버튼 이벤트를 가로채서 처리하는 함수
+     * 최신 Android API에서는 onBackPressed() 오버라이드 대신 OnBackPressedCallback을 사용합니다.
+     */
+    private fun setupBackPressedHandler() {
+        val callback = object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                // 1. 웹뷰 기반 앱인 경우: 웹뷰 내에 뒤로 갈 페이지가 있는지 확인
+                if (::webView.isInitialized && webView.canGoBack()) {
+                    webView.goBack() // 앱 종료 대신 웹 페이지 뒤로가기 실행
+                    return
+                }
+
+                // 2. 더 이상 뒤로 갈 페이지가 없을 때: 2초 이내에 한 번 더 누르면 앱 종료
+                if (System.currentTimeMillis() - backPressedTime < 2000) {
+                    // 콜백을 비활성화하고 실제 시스템 뒤로가기(앱 종료) 실행
+                    isEnabled = false
+                    onBackPressedDispatcher.onBackPressed()
+                } else {
+                    backPressedTime = System.currentTimeMillis()
+                    Toast.makeText(
+                        this@MainActivity,
+                        "'뒤로' 버튼을 한 번 더 누르면 종료됩니다.",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
+        }
+
+        // 현재 Activity의 생명주기에 맞춰 뒤로가기 콜백 등록
+        onBackPressedDispatcher.addCallback(this, callback)
+    }
+}
