@@ -979,50 +979,6 @@
         </div>
     </div>
 
-    // ==========================================
-        // 모바일 뒤로가기(History API) 제어
-        // ==========================================
-        let currentScreenState = 'lock'; // 'lock' | 'home' | 'app' | 'chat'
-        let isHandlingPopState = false;
-
-        function pushVirtualHistory(stateName) {
-            if (isHandlingPopState) return;
-            try {
-                window.history.pushState({ screen: stateName }, '', '');
-            } catch (e) {
-                // 일부 sandbox iframe 환경 예외 방어
-            }
-            currentScreenState = stateName;
-        }
-
-        // 초기 진입 시 기준 히스토리 스택 확보 (뒤로가기 시 즉시 종료 방지)
-        try {
-            window.history.replaceState({ screen: 'lock' }, '', '');
-            window.history.pushState({ screen: 'lock-guard' }, '', '');
-        } catch (e) {}
-
-        window.addEventListener('popstate', () => {
-            isHandlingPopState = true;
-            try {
-                if (!isUnlocked) {
-                    // 잠금화면에서는 페이지 종료를 막기 위해 가드 상태 재푸시
-                    window.history.pushState({ screen: 'lock-guard' }, '', '');
-                } else if (activeChatPartner) {
-                    // 채팅방 내부 -> 채팅 목록으로 복귀
-                    closeChatDetail();
-                    currentScreenState = 'app';
-                } else if (currentScreenState === 'app') {
-                    // 열려 있는 앱 -> 홈(배경화면)으로 복귀
-                    goHome();
-                } else {
-                    // 홈 화면에서도 앱(웹뷰)이 종료되지 않도록 히스토리 유지
-                    window.history.pushState({ screen: 'home' }, '', '');
-                }
-            } finally {
-                isHandlingPopState = false;
-            }
-        });
-
     <script>
         /**
          * 가상 날짜 및 실제 현실 시간 기준 시계 설정:
@@ -1181,6 +1137,74 @@
         let calendarViewMonth = initialPhoneDate.getMonth();
         let lastSyncedMonthKey = `${calendarViewYear}-${calendarViewMonth}`;
         let selectedEventDay = null;
+
+        // 실제 기기 뒤로가기 버튼 제어를 위한 상태 변수
+        let currentOpenApp = null;
+        let activeNoteId = null;
+        let isHandlingPopState = false;
+
+        /**
+         * 실제 휴대폰 뒤로가기(popstate) 시 앱이 종료되지 않도록 히스토리 스택을 유지합니다.
+         */
+        function pushPhoneHistoryState(stateObj) {
+            if (isHandlingPopState) return;
+            try {
+                window.history.pushState(stateObj, '', window.location.href);
+            } catch (e) {}
+        }
+
+        function ensurePhoneHistoryGuard() {
+            try {
+                const currentState = window.history.state;
+                if (!currentState || !currentState.guard) {
+                    window.history.replaceState({ screen: 'base', guard: false }, '', window.location.href);
+                    window.history.pushState({ screen: isUnlocked ? 'home' : 'lock', guard: true }, '', window.location.href);
+                }
+            } catch (e) {}
+        }
+
+        // 초기 진입 및 페이지 복원 시 기본 히스토리 가드 설정
+        ensurePhoneHistoryGuard();
+        window.addEventListener('pageshow', ensurePhoneHistoryGuard);
+
+        // 첫 사용자 터치/클릭 시 브라우저가 뒤로가기 인터셉트를 허용하도록 히스토리 상태 보강
+        window.addEventListener('pointerdown', function initHistoryOnGesture() {
+            ensurePhoneHistoryGuard();
+        }, { once: true, passive: true });
+
+        window.addEventListener('popstate', () => {
+            isHandlingPopState = true;
+            try {
+                // 어떤 경로로 뒤로가기가 발생하든 브라우저가 페이지를 닫지 못하게 즉시 가드 재적재
+                try {
+                    window.history.pushState({ screen: 'guard', guard: true }, '', window.location.href);
+                } catch (e) {}
+
+                if (!isUnlocked) {
+                    return;
+                }
+
+                // 1. 메시지 채팅방 열려 있으면 메시지 목록으로 복귀
+                if (currentOpenApp === 'messages' && activeChatPartner !== null) {
+                    closeChatRoom();
+                    return;
+                }
+
+                // 2. 메모 상세 화면 열려 있으면 메모 목록으로 복귀
+                if (currentOpenApp === 'notes' && activeNoteId !== null) {
+                    closeNoteDetail();
+                    return;
+                }
+
+                // 3. 그 외 앱이 열려 있으면 홈(배경) 화면으로 복귀
+                if (currentOpenApp !== null) {
+                    goHome();
+                    return;
+                }
+            } finally {
+                isHandlingPopState = false;
+            }
+        });
 
         // 지갑 거래 내역 (날짜를 원하는 텍스트로 직접 수정 가능)
         const walletTransactionsData = [
@@ -2424,7 +2448,7 @@
 
         // 흐림 날씨 플러그인 스위치: true로 설정하면 시간대와 무관하게 '구름 많음(17°)'이 적용되고,
         // false로 설정하면 휴대폰 현재 시간에 따라 낮(07:00~17:59)과 밤(18:00~06:59)이 자동 전환됩니다.
-        const WEATHER_CLOUDY_PLUGIN = false;
+        const WEATHER_CLOUDY_PLUGIN = true;
 
         function getAutoWeatherPeriod() {
             if (WEATHER_CLOUDY_PLUGIN) return 'cloudy';
