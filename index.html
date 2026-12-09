@@ -1138,18 +1138,52 @@
         let lastSyncedMonthKey = `${calendarViewYear}-${calendarViewMonth}`;
         let selectedEventDay = null;
 
-        // 실제 기기 뒤로가기 버튼 제어를 위한 상태 변수
+// 실제 기기 뒤로가기 버튼 제어를 위한 상태 변수
         let currentOpenApp = null;
         let activeNoteId = null;
         let isHandlingPopState = false;
 
         /**
-         * 실제 휴대폰 뒤로가기(popstate) 시 앱이 종료되지 않도록 히스토리 스택을 유지합니다.
+         * 현재 시뮬레이터 내부 단계에 맞는 단일 단계 뒤로가기 동작을 실행합니다.
+         */
+        function handleVirtualBackNavigation() {
+            if (!isUnlocked) {
+                return false;
+            }
+
+            // 1. 메시지 채팅방 열려 있으면 메시지 목록으로 복귀
+            if (currentOpenApp === 'messages' && activeChatPartner !== null) {
+                closeChatRoom();
+                return true;
+            }
+
+            // 2. 메모 상세 화면 열려 있으면 메모 목록으로 복귀
+            if (currentOpenApp === 'notes' && activeNoteId !== null) {
+                closeNoteDetail();
+                return true;
+            }
+
+            // 3. 그 외 앱이 열려 있으면 홈(배경) 화면으로 복귀
+            if (currentOpenApp !== null) {
+                goHome();
+                return true;
+            }
+
+            // 4. 이미 홈 화면일 때는 앱이 종료되지 않고 홈 화면 유지
+            return false;
+        }
+
+        /**
+         * 실제 휴대폰 뒤로가기(popstate / 웹뷰 브릿지) 시 앱이 종료되지 않도록 히스토리 스택을 유지합니다.
          */
         function pushPhoneHistoryState(stateObj) {
             if (isHandlingPopState) return;
             try {
-                window.history.pushState(stateObj, '', window.location.href);
+                window.history.pushState(
+                    Object.assign({ appGuard: true, ts: Date.now() }, stateObj || {}),
+                    '',
+                    window.location.href
+                );
             } catch (e) {}
         }
 
@@ -1159,50 +1193,46 @@
                 if (!currentState || !currentState.guard) {
                     window.history.replaceState({ screen: 'base', guard: false }, '', window.location.href);
                     window.history.pushState({ screen: isUnlocked ? 'home' : 'lock', guard: true }, '', window.location.href);
+                    window.history.pushState({ screen: isUnlocked ? 'home-top' : 'lock-top', guard: true }, '', window.location.href);
                 }
             } catch (e) {}
         }
 
-        // 초기 진입 및 페이지 복원 시 기본 히스토리 가드 설정
+        // 초기 진입 및 페이지 복원 시 이중 히스토리 가드 설정 (즉시 뒤로가기 1회차 방어)
         ensurePhoneHistoryGuard();
         window.addEventListener('pageshow', ensurePhoneHistoryGuard);
 
         // 첫 사용자 터치/클릭 시 브라우저가 뒤로가기 인터셉트를 허용하도록 히스토리 상태 보강
-        window.addEventListener('pointerdown', function initHistoryOnGesture() {
-            ensurePhoneHistoryGuard();
-        }, { once: true, passive: true });
+        ['pointerdown', 'touchstart', 'click', 'keydown'].forEach((evtName) => {
+            window.addEventListener(evtName, function initHistoryOnGesture() {
+                ensurePhoneHistoryGuard();
+            }, { once: true, passive: true });
+        });
+
+        // 안드로이드/웹뷰 하드웨어 뒤로가기 커스텀 이벤트 및 브릿지 함수 지원
+        window.onHardwareBackPress = function () {
+            handleVirtualBackNavigation();
+            return true;
+        };
+        document.addEventListener('backbutton', function (e) {
+            if (e && typeof e.preventDefault === 'function') e.preventDefault();
+            handleVirtualBackNavigation();
+        }, false);
 
         window.addEventListener('popstate', () => {
+            if (isHandlingPopState) return;
             isHandlingPopState = true;
             try {
-                // 어떤 경로로 뒤로가기가 발생하든 브라우저가 페이지를 닫지 못하게 즉시 가드 재적재
+                // 어떤 경로로 뒤로가기가 발생하든 브라우저/웹뷰가 페이지를 닫지 못하게 즉시 가드 재적재
                 try {
                     window.history.pushState({ screen: 'guard', guard: true }, '', window.location.href);
                 } catch (e) {}
 
-                if (!isUnlocked) {
-                    return;
-                }
-
-                // 1. 메시지 채팅방 열려 있으면 메시지 목록으로 복귀
-                if (currentOpenApp === 'messages' && activeChatPartner !== null) {
-                    closeChatRoom();
-                    return;
-                }
-
-                // 2. 메모 상세 화면 열려 있으면 메모 목록으로 복귀
-                if (currentOpenApp === 'notes' && activeNoteId !== null) {
-                    closeNoteDetail();
-                    return;
-                }
-
-                // 3. 그 외 앱이 열려 있으면 홈(배경) 화면으로 복귀
-                if (currentOpenApp !== null) {
-                    goHome();
-                    return;
-                }
+                handleVirtualBackNavigation();
             } finally {
-                isHandlingPopState = false;
+                setTimeout(() => {
+                    isHandlingPopState = false;
+                }, 0);
             }
         });
 
