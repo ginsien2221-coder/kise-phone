@@ -626,8 +626,8 @@
                 <div id="note-detail-timestamp" class="text-center text-[13px] text-[#8d9098] mt-1 mb-4">5월 18일 오전 10:15</div>
 
                 <div class="flex-1 overflow-y-auto no-scrollbar px-5 pb-6">
-                    <h3 id="note-detail-title" class="text-[23px] font-bold text-white tracking-tight mb-5"></h3>
-                    <div id="note-detail-body" class="text-[15.5px] leading-[1.7] text-[#e6e7eb] whitespace-pre-line"></div>
+                    <h3 id="note-detail-title" class="text-[23px] font-bold text-white tracking-tight mb-4"></h3>
+                    <div id="note-detail-body" class="text-[15.3px] leading-[1.7] tracking-[-0.019em] text-[#ffffff] whitespace-pre-line"></div>
                 </div>
             </div>
         </section>
@@ -1422,6 +1422,14 @@ document.addEventListener('backbutton', function (e) {
         const walletTransactionsData = [
             {
                 id: 'tx-1',
+                merchant: '에이전시 정산',
+                amount: '+¥1,270,000',
+                category: '수입',
+                date: '5월 24일',
+                memo: '시부야 전광판 및 5월 잡지 모델료 '
+            },
+            {
+                id: 'tx-1',
                 merchant: '테이코 학생식당',
                 amount: '-¥620',
                 category: '식음료',
@@ -1606,6 +1614,24 @@ document.addEventListener('backbutton', function (e) {
             },
             {
                 year: 2023,
+                month: 5,
+                day: 28,
+                barColor: 'bg-[#7859ff]',
+                title: '틴즈 매거진 커버 촬영',
+                meta: '5월 28일 | 오후 6:30 - 오후 9:30',
+                location: '하라주쿠 스튜디오'
+            },
+            {
+                year: 2023,
+                month: 5,
+                day: 29,
+                barColor: 'bg-[#7859ff]',
+                title: '브랜드 광고 촬영',
+                meta: '5월 29일 | 오후 4:30 - 오후 11:30',
+                location: '시부야 A 스튜디오'
+            },
+            {
+                year: 2023,
                 month: 6,
                 day: 15,
                 barColor: 'bg-[#7859ff]',
@@ -1616,6 +1642,9 @@ document.addEventListener('backbutton', function (e) {
         ];
 
         const callHistoryData = [
+            { id: 'call-2', name: '아카싯치', label: '발신 | 21:40', time: '5월 24일', type: 'outgoing', isMissed: false, badgeUnread: false },
+            { id: 'call-2', name: '매니저 누나', label: '발신 | 1:14', time: '5월 24일', type: 'outgoing', isMissed: false, badgeUnread: false },
+            { id: 'call-1', name: '둘째 누나', label: '부재중', time: '5월 24일', type: 'missed', isMissed: true, badgeUnread: true },
             { id: 'call-2', name: '쿠로콧치', label: '발신 | 5:25', time: '5월 23일', type: 'outgoing', isMissed: false, badgeUnread: false },
             { id: 'call-4', name: '아카싯치', label: '수신 | 28:50', time: '5월 22일', type: 'incoming', isMissed: false, badgeUnread: false },
             { id: 'call-1', name: '타카하시 씨', label: '수신 | 6:22', time: '5월 22일', type: 'incoming', isMissed: false, badgeUnread: false },
@@ -1649,6 +1678,24 @@ document.addEventListener('backbutton', function (e) {
         ];
 
         const browserHistoryData = [
+            {
+                title: '부원들 불화',
+                domain: '검색',
+                time: '5월 24일',
+                iconType: 'search'
+            },
+            {
+                title: '전중 대회 예선 테이코 상대',
+                domain: 'tokyo-jrbasketball.jp',
+                time: '5월 24일',
+                iconType: 'globe'
+            },
+            {
+                title: '시부야 A 스튜디오',
+                domain: '검색',
+                time: '5월 24일',
+                iconType: 'search'
+            },
             {
                 title: '홋카이도 한정 치즈 감자칩 도쿄점',
                 domain: '검색',
@@ -2083,6 +2130,22 @@ document.addEventListener('backbutton', function (e) {
 
         const notesData = [
             {
+                id: 'note-5',
+                title: '...',
+                preview: '스포츠 테이핑 롤 3개',
+                time: '5월 24일',
+                fullTimestamp: '5월 24일 오후 10:57',
+                body: '아아 이거 조금 더 부활동에 집중하지 않으면 안 되려나. 곧 예선 시합이기도 하고... 그렇지만 아오미넷치는 안 나오고 무라사킷치는 미도리맛치랑 그 일로 매번 부딪히고. 그럴 때의 미도리맛치는 몹시 냉정해지니까 그게 또 분위기가 얼음장이란 말이죠.\n 분위기도 험악하고 나도 슬슬 농구부 연습 가는 거 그만둘까요. 그렇지만 역시 아카싯치랑 모못치랑 쿠로콧치가 걸려서.\n 그러고 보니 타카하시 씨네 남동생은 어디 부일까요? 역시 검도부려나? 같은 학교라고 했는데 그때 물어보는 걸 깜빡했슴다. 의외로 귀가부나 도서부일지도 모르겠네요.'
+            },
+            {
+                id: 'note-6',
+                title: '사야 할 것들',
+                preview: '스포츠 테이핑 롤 3개',
+                time: '5월 24일',
+                fullTimestamp: '5월 24일 오후 10:57',
+                body: '- 스포츠 테이핑 롤 3개\n- 헤어 스프레이\n- 쿠로콧치 바닐라 쉐이크\n- 무라사킷치 기간 한정 초대형 우마이봉 세트'
+            },
+            {
                 id: 'note-7',
                 title: '...',
                 preview: '나는 모못치의 예측이나 분석은 거의 모든...',
@@ -2200,12 +2263,15 @@ document.addEventListener('backbutton', function (e) {
                 container.innerHTML = '';
 
                 walletTransactionsData.forEach(tx => {
+                    const isIncome = String(tx.amount).trim().startsWith('+');
+                    const amountColorClass = isIncome ? 'text-[#7d67f8]' : 'text-white';
+                    
                     const row = document.createElement('div');
                     row.className = 'px-4 py-3.5';
                     row.innerHTML = `
                         <div class="flex items-baseline justify-between gap-2">
                             <span class="text-[16px] font-semibold text-white">${escapeHtml(tx.merchant)}</span>
-                            <span class="text-[16px] font-semibold text-white tabular-nums">${escapeHtml(tx.amount)}</span>
+                            <span class="text-[16px] font-semibold ${amountColorClass} tabular-nums">${escapeHtml(tx.amount)}</span>
                         </div>
                         <div class="text-[13px] text-[#8e9096] mt-0.5">${escapeHtml(tx.category)} &nbsp;|&nbsp; ${escapeHtml(tx.date)}</div>
                         <div class="flex items-center gap-1.5 text-[13px] text-[#a1a3aa] mt-1">
