@@ -2504,14 +2504,14 @@ document.addEventListener('backbutton', function (e) {
                     lastRenderedDate = msg.date;
                     const dateDivider = document.createElement('div');
                     dateDivider.className = 'pt-2 pb-1.5 flex items-center justify-center select-none';
-                    dateDivider.innerHTML = `<span class="text-[12px] font-normal text-[#a5a7af] tracking-tight">${escapeHtml(msg.date)}</span>`;
+                    dateDivider.innerHTML = `<span class="text-[11.5px] font-normal text-[#a5a7af] tracking-tight">${escapeHtml(msg.date)}</span>`;
                     container.appendChild(dateDivider);
                 }
 
                 if (msg.isUnreadMarker) {
                     const divider = document.createElement('div');
-                    divider.className = 'py-2 flex items-center justify-center select-none';
-                    divider.innerHTML = `<span class="text-[12.5px] font-medium text-[#8e9098] tracking-tight">아직 안 읽은 메시지</span>`;
+                    divider.className = "py-1 flex items-center justify-center select-none";
+                    divider.innerHTML = `<span class="text-[11px] font-medium text-[#8e9098] tracking-tight">아직 안 읽은 메시지</span>`;
                     container.appendChild(divider);
                 }
 
@@ -2519,9 +2519,9 @@ document.addEventListener('backbutton', function (e) {
                 if (msg.sender === 'me') {
                     wrapper.className = 'flex flex-col items-end';
                     wrapper.innerHTML = `
-                        <div class="flex items-end gap-1.5 max-w-[92%]">
-                            <span class="text-[11px] text-[#7c7f87] shrink-0 mb-0.5">${escapeHtml(msg.time)}</span>
-                            <div class="px-3 py-2 rounded-[14px] bg-[#7859ff] text-white text-[14.5px] leading-[1.5] shadow">
+                        <div class="flex items-end gap-1.5 max-w-[94%]">
+                            <span class="text-[10px] text-[#7c7f87] shrink-0 mb-1">${escapeHtml(msg.time)}</span>
+                            <div class="px-3 py-2 rounded-[16px] rounded-br-[4px] bg-[#7c68ff] text-white text-[15px] leading-[1.4] shadow">
                                 ${escapeHtml(msg.text)}
                             </div>
                         </div>
@@ -2529,11 +2529,11 @@ document.addEventListener('backbutton', function (e) {
                 } else {
                     wrapper.className = 'flex flex-col items-start';
                     wrapper.innerHTML = `
-                        <div class="flex items-end gap-1.5 max-w-[92%]">
-                            <div class="px-3 py-2 rounded-[14px] bg-[#2a2b30] text-[#eceef2] text-[14.5px] leading-[1.5]">
+                        <div class="flex items-end gap-1.5 max-w-[94%]">
+                            <div class="px-3 py-2 rounded-[16px] rounded-bl-[4px] bg-[#333333] text-[#eceef2] text-[15px] leading-[1.4]">
                                 ${escapeHtml(msg.text)}
                             </div>
-                            <span class="text-[11px] text-[#7c7f87] shrink-0 mb-0.5">${escapeHtml(msg.time)}</span>
+                            <span class="text-[10px] text-[#7c7f87] shrink-0 mb-1">${escapeHtml(msg.time)}</span>
                         </div>
                     `;
                 }
