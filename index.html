@@ -926,7 +926,7 @@
                     <div class="px-4 py-3.5 flex items-center justify-between gap-3">
                         <span class="text-[16px] font-medium text-white">배터리</span>
                         <div class="flex items-center gap-2 text-[14.5px] text-[#8e9096]">
-                            <span>75%</span>
+                            <span>89%</span>
                             <div class="w-6 h-3.5 rounded-[3.5px] border border-[#9ea0a6] p-[1.5px] flex items-center relative">
                                 <div class="w-[88%] h-full bg-[#d4d6dc] rounded-[1.5px]"></div>
                             </div>
@@ -1422,11 +1422,35 @@ document.addEventListener('backbutton', function (e) {
         const walletTransactionsData = [
             {
                 id: 'tx-1',
+                merchant: 'GiGO 롯폰기 소품 팝업',
+                amount: '-¥3,560',
+                category: '쇼핑',
+                date: '오후 8:57',
+                memo: '이벤트 헤어밴드 및 기념품 구매'
+            },
+            {
+                id: 'tx-1',
+                merchant: 'GiGO 롯폰기',
+                amount: '-¥1,000',
+                category: '쇼핑',
+                date: '오후 8:30',
+                memo: '스티커 사진 2회'
+            },
+            {
+                id: 'tx-1',
+                merchant: 'GiGO 롯폰기',
+                amount: '-¥1,200',
+                category: '쇼핑',
+                date: '오후 8:18',
+                memo: '스트랩 뽑기 3회권 2인'
+            },
+            {
+                id: 'tx-1',
                 merchant: '에이전시 정산',
                 amount: '+¥1,270,000',
                 category: '수입',
                 date: '5월 24일',
-                memo: '시부야 전광판 및 5월 잡지 모델료 '
+                memo: '시부야 전광판 및 5월 잡지 모델료'
             },
             {
                 id: 'tx-1',
@@ -1642,9 +1666,12 @@ document.addEventListener('backbutton', function (e) {
         ];
 
         const callHistoryData = [
+            { id: 'call-4', name: '아카싯치', label: '수신 | 3:25', time: '오후 2:46', type: 'incoming', isMissed: false, badgeUnread: false },
+            { id: 'call-6', name: '아오미넷치', label: '수신 | 2:06', time: '오후 12:40', type: 'incoming', isMissed: false, badgeUnread: false },
+            { id: 'call-8', name: '무라사킷치', label: '발신 | 3:32', time: '5월 25일', type: 'outgoing', isMissed: false, badgeUnread: false },
             { id: 'call-2', name: '아카싯치', label: '발신 | 21:40', time: '5월 24일', type: 'outgoing', isMissed: false, badgeUnread: false },
             { id: 'call-2', name: '매니저 누나', label: '발신 | 1:14', time: '5월 24일', type: 'outgoing', isMissed: false, badgeUnread: false },
-            { id: 'call-1', name: '둘째 누나', label: '부재중', time: '5월 24일', type: 'missed', isMissed: true, badgeUnread: true },
+            { id: 'call-1', name: '둘째 누나', label: '부재중', time: '5월 24일', type: 'missed', isMissed: true, badgeUnread: false },
             { id: 'call-2', name: '쿠로콧치', label: '발신 | 5:25', time: '5월 23일', type: 'outgoing', isMissed: false, badgeUnread: false },
             { id: 'call-4', name: '아카싯치', label: '수신 | 28:50', time: '5월 22일', type: 'incoming', isMissed: false, badgeUnread: false },
             { id: 'call-1', name: '타카하시 씨', label: '수신 | 6:22', time: '5월 22일', type: 'incoming', isMissed: false, badgeUnread: false },
@@ -1678,6 +1705,36 @@ document.addEventListener('backbutton', function (e) {
         ];
 
         const browserHistoryData = [
+            {
+                title: '조 말론 공식 온라인 부티크 - 시트러스 코롱',
+                domain: 'jomalone.jp',
+                time: '5월 25일',
+                iconType: 'globe'
+            },
+            {
+                title: '롯폰기 아케이드 거리',
+                domain: '검색',
+                time: '5월 25일',
+                iconType: 'search'
+            },
+            {
+                title: '롯폰기 힐즈, 도쿄 미드타운',
+                domain: '검색',
+                time: '5월 25일',
+                iconType: 'search'
+            },
+            {
+                title: '기상청 내일 날씨 예보 - 도쿄도',
+                domain: 'jma.go.jp',
+                time: '5월 25일',
+                iconType: 'globe'
+            },
+            {
+                title: '기상청 내일 날씨 예보 - 도쿄도',
+                domain: 'jma.go.jp',
+                time: '5월 25일',
+                iconType: 'globe'
+            },
             {
                 title: '부원들 불화',
                 domain: '검색',
@@ -1783,6 +1840,53 @@ document.addEventListener('backbutton', function (e) {
         ];
 
         const chatData = [
+            {
+                id: 'momotchi',
+                name: '모못치',
+                initial: '모',
+                time: '오후 12:01',
+                unread: false,
+                preview: '네에 (*´∪`)',
+                messages: [
+                    { sender: 'me', text: '모못치! 나 오늘 교토 촬영 가잖아요.', time: '오전 6:20', date: '5월 18일', isUnreadMarker: false },
+                    { sender: 'me', text: '뭐 먹고 싶은 거 있슴까?', time: '오전 6:21', isUnreadMarker: false },
+                    { sender: 'me', text: '찾아보니까 모못치가 좋아하는 생야츠하시도 유명하대요!', time: '오전 6:24', isUnreadMarker: false },
+                    { sender: 'them', text: '키쨩! 지금 일어나 버렸어.', time: '오전 10:30', isUnreadMarker: false },
+                    { sender: 'them', text: '키쨩은 지금쯤 화보 촬영 중이겠네.', time: '오전 10:32', isUnreadMarker: false },
+                    { sender: 'them', text: '키쨩이라면 분명 엄청 잘 나올 거야! 이번 화보가 전광판에 걸리는 거라고 했었나? 대단해, 키쨩!', time: '오전 10:34', isUnreadMarker: false },
+                    { sender: 'them', text: '그래도 농구부에도 계속 신경써줘야 한다? 아카시군도 걱정하고 있단 말야.', time: '오전 10:35', isUnreadMarker: false },
+                    { sender: 'me', text: '잠깐 휴식 시간!', time: '오후 1:15', isUnreadMarker: false },
+                    { sender: 'me', text: '당연하죠, 부활동도 놓을 생각 없으니까요.', time: '오후 1:17', isUnreadMarker: false },
+                    { sender: 'me', text: '모못치 기념품은 야츠하시로 괜찮슴까?', time: '오후 1:18', isUnreadMarker: false },
+                    { sender: 'them', text: '응! 혹시 딸기맛이랑 말차맛 있으면 괜찮을까?', time: '오후 1:25', isUnreadMarker: false },
+                    { sender: 'me', text: '당연하죠, 누나 립밤 때문에 이세탄 백화점도 들러야 해서 없으면 거기서라도 사다 주겠슴다! 거기 화과자도 맛있다고 들었거든요.', time: '오후 1:27', isUnreadMarker: false },
+                    { sender: 'them', text: '꺄아~ 키쨩 정말 좋아해 (´▽`ʃƪ)♡', time: '오후 1:29', isUnreadMarker: false },
+                    { sender: 'me', text: '나도 모못치 엄청 좋아함다!', time: '오후 1:31', isUnreadMarker: false },
+                    { sender: 'them', text: '촬영도 응원할 테니까. 그치만 무리하면 안 돼, 이건 1군 매니저로서 하는 말이야!', time: '오후 1:34', isUnreadMarker: false },
+                    { sender: 'me', text: '응응, 명심하겠슴다 (≧∇≦)', time: '오후 1:35', isUnreadMarker: false },
+                    { sender: 'them', text: '키쨩, 내일 레몬 절임 만들어갈 건데 촬영 스케줄 없는 거지?', time: '오후 6:46', date: '5월 22일', isUnreadMarker: false },
+                    { sender: 'me', text: '에', time: '오후 6:50', isUnreadMarker: false },
+                    { sender: 'me', text: '저, 그, 촬영 일정은 없는데 레몬 절임이라면 지난번에 그거 말하는 검까?', time: '오후 6:57', isUnreadMarker: false },
+                    { sender: 'them', text: '응, 테츠군한테 만들어주려고 했는데 부원들 것도 같이 만들까 해서 말야. 키쨩 것도 있으니까!', time: '오후 6:59', isUnreadMarker: false },
+                    { sender: 'me', text: '마음은 고맙지만 모못치 제발 그것만은... 통째로 썰지 않은 레몬은 사양임다 ｡°(°´ᯅ`°)°｡', time: '오후 7:05', isUnreadMarker: false },
+                    { sender: 'them', text: '너무해, 이번엔 슬라이스 잘 했거든?!', time: '오후 7:08', isUnreadMarker: false },
+                    { sender: 'me', text: '진짜죠? 믿어보겠슴다...?', time: '오후 7:09', isUnreadMarker: false },
+                    { sender: 'them', text: '기대해도 좋다니까. 내일 봐!', time: '오후 7:11', isUnreadMarker: false },
+                    { sender: 'me', text: '내일 봐요 모못치!', time: '오후 7:12', isUnreadMarker: false },
+                    { sender: 'them', text: '키쨩! 오늘 아카시군이랑 놀러 간다던데 정말이야?', time: '오전 10:39', date: '5월 26일', isUnreadMarker: false },
+                    { sender: 'me', text: '앗 모못치 좋은 아침임다 (*´▽`*) 응, 아카싯치랑 롯폰기에서 만나기로 했어요.', time: '오전 11:30', isUnreadMarker: false },
+                    { sender: 'them', text: '그렇구나, 아카시군이...', time: '오전 11:35', isUnreadMarker: false },
+                    { sender: 'me', text: '쿠로콧치한테 들었슴까?', time: '오전 11:37', isUnreadMarker: false },
+                    { sender: 'them', text: '그게 말이야, 테츠군이랑 잠시 메일하다가 아카시군 이야기가 나왔는데 글쎄 키쨩이랑 주말에 약속이 있다고 하는 거야.', time: '오후 오전 11:40', isUnreadMarker: false },
+                    { sender: 'them', text: '아카시군은 미도링이랑 장기 둘 때 말고는 사석에서 누구랑 단둘이 만나는 일이 없잖아. 그런데 정말이었구나...', time: '오전 11:43', isUnreadMarker: false },
+                    { sender: 'them', text: '참 키쨩! 그 레몬 절임 말이야.', time: '오전 11:44', isUnreadMarker: false },
+                    { sender: 'me', text: '으,응. 그 레몬 절임...은 왜요?', time: '오전 11:49', isUnreadMarker: false },
+                    { sender: 'them', text: '테츠군한테 어땠냐고 물어봤더니 맛있다고 해줬지 뭐야. 그런데 앞으로는 시합이랑 연습 경기 때문에 매니저도 바쁠 테니까 꼭 기본 드링크만 만들어줘도 충분하다고 하더라고. 꺄아, 정말 테츠군은 상냥하고 배려심이 깊다니까 (´▽`ʃ♡ƪ)', time: '오전 11:53', isUnreadMarker: false },
+                    { sender: 'me', text: '그, 그렇네요 모못치이....', time: '오전 11:58', isUnreadMarker: false },
+                    { sender: 'them', text: '키쨩도 오늘 아카시군이랑 재미있게 놀고 와!', time: '오후 12:00', isUnreadMarker: false },
+                    { sender: 'me', text: '네에 (*´∪`)', time: '오후 12:01', isUnreadMarker: false }
+                ]
+            },
             {
                 id: 'takahasisang',
                 name: '타카하시 씨',
@@ -1968,41 +2072,6 @@ document.addEventListener('backbutton', function (e) {
                 ]
             },
             {
-                id: 'momotchi',
-                name: '모못치',
-                initial: '모',
-                time: '5월 22일',
-                unread: false,
-                preview: '내일 봐요 모못치!',
-                messages: [
-                    { sender: 'me', text: '모못치! 나 오늘 교토 촬영 가잖아요.', time: '오전 6:20', date: '5월 18일', isUnreadMarker: false },
-                    { sender: 'me', text: '뭐 먹고 싶은 거 있슴까?', time: '오전 6:21', isUnreadMarker: false },
-                    { sender: 'me', text: '찾아보니까 모못치가 좋아하는 생야츠하시도 유명하대요!', time: '오전 6:24', isUnreadMarker: false },
-                    { sender: 'them', text: '키쨩! 지금 일어나 버렸어.', time: '오전 10:30', isUnreadMarker: false },
-                    { sender: 'them', text: '키쨩은 지금쯤 화보 촬영 중이겠네.', time: '오전 10:32', isUnreadMarker: false },
-                    { sender: 'them', text: '키쨩이라면 분명 엄청 잘 나올 거야! 이번 화보가 전광판에 걸리는 거라고 했었나? 대단해, 키쨩!', time: '오전 10:34', isUnreadMarker: false },
-                    { sender: 'them', text: '그래도 농구부에도 계속 신경써줘야 한다? 아카시군도 걱정하고 있단 말야.', time: '오전 10:35', isUnreadMarker: false },
-                    { sender: 'me', text: '잠깐 휴식 시간!', time: '오후 1:15', isUnreadMarker: false },
-                    { sender: 'me', text: '당연하죠, 부활동도 놓을 생각 없으니까요.', time: '오후 1:17', isUnreadMarker: false },
-                    { sender: 'me', text: '모못치 기념품은 야츠하시로 괜찮슴까?', time: '오후 1:18', isUnreadMarker: false },
-                    { sender: 'them', text: '응! 혹시 딸기맛이랑 말차맛 있으면 괜찮을까?', time: '오후 1:25', isUnreadMarker: false },
-                    { sender: 'me', text: '당연하죠, 누나 립밤 때문에 이세탄 백화점도 들러야 해서 없으면 거기서라도 사다 주겠슴다! 거기 화과자도 맛있다고 들었거든요.', time: '오후 1:27', isUnreadMarker: false },
-                    { sender: 'them', text: '꺄아~ 키쨩 정말 좋아해 (´▽`ʃƪ)♡', time: '오후 1:29', isUnreadMarker: false },
-                    { sender: 'me', text: '나도 모못치 엄청 좋아함다!', time: '오후 1:31', isUnreadMarker: false },
-                    { sender: 'them', text: '촬영도 응원할 테니까. 그치만 무리하면 안 돼, 이건 1군 매니저로서 하는 말이야!', time: '오후 1:34', isUnreadMarker: false },
-                    { sender: 'me', text: '응응, 명심하겠슴다 (≧∇≦)', time: '오후 1:35', isUnreadMarker: false },
-                    { sender: 'them', text: '키쨩, 내일 레몬 절임 만들어갈 건데 촬영 스케줄 없는 거지?', time: '오후 6:46', date: '5월 22일', isUnreadMarker: false },
-                    { sender: 'me', text: '에', time: '오후 6:50', isUnreadMarker: false },
-                    { sender: 'me', text: '저, 그, 촬영 일정은 없는데 레몬 절임이라면 지난번에 그거 말하는 검까?', time: '오후 6:57', isUnreadMarker: false },
-                    { sender: 'them', text: '응, 테츠군한테 만들어주려고 했는데 부원들 것도 같이 만들까 해서 말야. 키쨩 것도 있으니까!', time: '오후 6:59', isUnreadMarker: false },
-                    { sender: 'me', text: '마음은 고맙지만 모못치 제발 그것만은... 통째로 썰지 않은 레몬은 사양임다 ｡°(°´ᯅ`°)°｡', time: '오후 7:05', isUnreadMarker: false },
-                    { sender: 'them', text: '너무해, 이번엔 슬라이스 잘 했거든?!', time: '오후 7:08', isUnreadMarker: false },
-                    { sender: 'me', text: '진짜죠? 믿어보겠슴다...?', time: '오후 7:09', isUnreadMarker: false },
-                    { sender: 'them', text: '기대해도 좋다니까. 내일 봐!', time: '오후 7:11', isUnreadMarker: false },
-                    { sender: 'me', text: '내일 봐요 모못치!', time: '오후 7:12', isUnreadMarker: false }
-                ]
-            },
-            {
                 id: 'ryoko',
                 name: '둘째 누나',
                 initial: '둘',
@@ -2142,6 +2211,30 @@ document.addEventListener('backbutton', function (e) {
         ];
 
         const notesData = [
+            {
+                id: 'note-2',
+                title: '꒰ྀི ≧ᵕ ≦ ꒱ྀི',
+                preview: '내일 약속 엄청 기대됨다 (⁎˃ᴗ˂⁎)⁺‧•͙‧⁺',
+                time: '5월 25일',
+                fullTimestamp: '5월 25일 오후 10:23',
+                body: '내일 약속 엄청 기대됨다 (⁎˃ᴗ˂⁎)⁺‧•͙‧⁺ 롯폰기라면 롯폰기 힐즈도 있고 도쿄 시티뷰도 있고, 식당 같은 건 잘 모르지만... 아, 아케이드 거리를 같이 가자고 해도 재밌겠네요. 아카싯치 왠지 아케이드 거리 쪽에는 발도 안 들여봤을 것 같슴다. \n 인형 같은 거 모으는 취미는 없지만 재밌잖아요, 아카싯치한테 인형이나 스트랩 뽑기 해보자고 하면 어떤 반응일까요? 역시 한 번도 안 해본 거라 당황하겠죠? 그때 내가 딱 시범을 보여주는 검다. 아카싯치한테 인형 뽑는 법을 알려줬다고 얼른 쿠로콧치한테 자랑하고 싶네요. 뽑은 인형이나 스트랩은 미도리맛치한테 럭키 아이템 후보군으로 가져가라고 하고.\n \n 으음, 그래도 같이 뽑은 건데 미도리맛치한테 가져가라고 하려니 좀 그렇네요. 뭐 그렇게 부피가 크지도 않을 테고 적당히 책꽂이 선반 위에 올려두거나 서랍 안에 넣어두면 되겠죠. 모처럼이니까 프리쿠라도 찍자고 해봐야겠슴다.'
+            },
+            {
+                id: 'note-3',
+                title: '마지막 체크리스트',
+                preview: '- 화이트 린넨 셔츠에 진갈색 가디건 + 슬림...',
+                time: '5월 25일',
+                fullTimestamp: '5월 25일 오후 10:23',
+                body: '- 화이트 린넨 셔츠에 진갈색 가디건 + 슬림 슬랙스 + 커프 브레이슬릿 팔찌+ 레더 스니커즈로 결정 \n- 정원 입구에 10분 전 미리 도착해 있기 \n - 향수: 시트러스 계열 코롱으로 살짝만'
+            },
+            {
+                id: 'note-4',
+                title: '내일 입을 착장 후보',
+                preview: '봄 스웨터 + 슬림 슬랙스 + 로퍼 + 블랙베...',
+                time: '5월 25일',
+                fullTimestamp: '5월 25일 오후 9:30',
+                body: '1. 봄 스웨터 + 슬림 슬랙스 + 로퍼 + 블랙베리 계열 코롱\n2. 화이트 린넨 셔츠에 진갈색 가디건 + 슬림 슬랙스 + 깔끔한 레더 스니커즈 + 시트러스 계열 코롱\n +액세서리는 커프 브레이슬릿 팔찌나 커프 뱅글 팔찌 중 하나만 깔끔하게 차기'
+            },
             {
                 id: 'note-5',
                 title: '...',
@@ -2952,8 +3045,8 @@ document.addEventListener('backbutton', function (e) {
                 }
             } else {
                 section.classList.add('weather-bg-night');
-                if (locationEl) locationEl.textContent = '도쿄 미나토구 롯폰기';
-                if (tempEl) tempEl.textContent = '21°';
+                if (locationEl) locationEl.textContent = '도쿄 미나토구';
+                if (tempEl) tempEl.textContent = '18°';
                 if (condEl) condEl.textContent = '맑음';
                 if (decor) {
                     decor.innerHTML = `
