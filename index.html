@@ -1672,10 +1672,19 @@ document.addEventListener('backbutton', function (e) {
             },
             {
                 year: 2023,
+                month: 5,
+                day: 31,
+                barColor: 'bg-[#7859ff]',
+                title: '미츠루 씨 폼 체크하고 마지바 가기',
+                meta: '5월 31일 | 오후 6:40 - 오후 8:20',
+                location: '테이코 1군 체육관 / 마지바 미나토점'
+            },
+            {
+                year: 2023,
                 month: 6,
                 day: 15,
                 barColor: 'bg-[#7859ff]',
-                title: '전중 대회 예선‼️',
+                title: '전중 대회 예선!!',
                 meta: '6월 15일 | 오전 10:00 - 오후 4:00',
                 location: '인근 중학교 체육관'
             }
@@ -1724,6 +1733,30 @@ document.addEventListener('backbutton', function (e) {
         ];
 
         const browserHistoryData = [
+            {
+                title: '중학생 1학년이 좋아할 법한 마지바 햄버거 세트 안내',
+                domain: 'majiburger.co.jp',
+                time: '오전 12:10',
+                iconType: 'globe'
+            },
+            {
+                title: '게자리 제발 멀쩡한 럭키 아이템',
+                domain: '검색',
+                time: '오전 12:06',
+                iconType: 'search'
+            },
+            {
+                title: '오하아사 게자리 오늘 운세',
+                domain: 'ohaasa.co.jp',
+                time: '오전 12:05',
+                iconType: 'globe'
+            },
+            {
+                title: 'NBA 드라이브인 드리블 강좌 모음',
+                domain: '검색',
+                time: '5월 27일',
+                iconType: 'search'
+            },
             {
                 title: '조 말론 공식 온라인 부티크 - 시트러스 코롱',
                 domain: 'jomalone.jp',
@@ -1853,6 +1886,40 @@ document.addEventListener('backbutton', function (e) {
         ];
 
         const chatData = [
+            {
+                id: 'midorimatchi',
+                name: '미도리맛치',
+                initial: '미',
+                time: '오전 12:26',
+                unread: true,
+                preview: '잃어버리면 가만두지 않겠다는 것이야.',
+                messages: [
+                    { sender: 'me', text: '정말 미도리맛치는 럭키아이템도 왜 그럼까?', time: '오후 9:20', date: '5월 20일', isUnreadMarker: false },
+                    { sender: 'me', text: '평범하게 열쇠고리 같은 거면 안 되는 거예요?', time: '오후 9:21', isUnreadMarker: false },
+                    { sender: 'me', text: '갑자기 궁금해서 찾아봤는데 수제 테루테루보즈라니 대체 뭔데요?!', time: '오후 9:24', isUnreadMarker: false },
+                    { sender: 'me', text: '그 오하아사라는 거 아무리 생각해도 이상함다!', time: '오후 9:26', isUnreadMarker: false },
+                    { sender: 'them', text: '갑자기 무슨 말을 하나 했더니만.', time: '오후 9:30', isUnreadMarker: false },
+                    { sender: 'them', text: '나도 골치 아프다는 것이야.', time: '오후 9:32', isUnreadMarker: false },
+                    { sender: 'me', text: '미도리맛치도 이런 이상한 물건을 요구하는 날에는 빨리빨리 메일을 달라구요.', time: '오후 9:35', isUnreadMarker: false },
+                    { sender: 'me', text: '지금부터 만들어야 하잖아요. 내가 혹시 몰라서 확인 안 해봤으면 어쩔 뻔했슴까? 정말로 죽는다구요.', time: '오후 9:39', isUnreadMarker: false },
+                    { sender: 'them', text: '과장은.', time: '오후 9:40', isUnreadMarker: false },
+                    { sender: 'them', text: '내일 쌍둥이자리의 럭키 아이템은 목베개라는 것이다. 잘 챙겨오라는 거야.', time: '오후 9:45', isUnreadMarker: false },
+                    { sender: 'me', text: '절대 싫거든요?!', time: '오후 9:48', isUnreadMarker: false },
+                    { sender: 'them', text: '무슨 소리지? 내일 쌍둥이자리의 운세는 중위권이다.', time: '오후 9:51', isUnreadMarker: false },
+                    { sender: 'them', text: '혹시 모를 일을 대비해 럭키아이템을 준비해두는 것 정도는 상식이다.', time: '오후 9:53', isUnreadMarker: false },
+                    { sender: 'me', text: '미도리맛치한테나 그렇죠, 미도리맛치한테나!', time: '오후 9:54', isUnreadMarker: false },
+                    { sender: 'me', text: '내가 목베개를 껴안고 등교할 일은 절대 없으니 내일 미도리맛치 여동생 등원시키는 시간이나 알려줘요. 시간 맞춰서 찾아갈 테니까.', time: '오후 9:56', isUnreadMarker: false },
+                    { sender: 'them', text: '내 럭키 아이템을 핑계로 네 사심을 채우지 말라는 것이야.', time: '오후 9:57', isUnreadMarker: false },
+                    { sender: 'me', text: '사심이라고 말하면 이상하게 들리잖아요! 그리고 미도리맛치 여동생 보러 가는 거 아니거든요?! 물론 정말 정말 귀엽지만, 그게 아니라 럭키 아이템 가져다주러 가는 검다 럭키 아이템!', time: '오후 9:59', isUnreadMarker: false },
+                    { sender: 'me', text: '그거 없으면 아침 연습 시작하기도 전에 흙탕물 투성이로 들어올걸?', time: '오후 10:00', isUnreadMarker: false },
+                    { sender: 'them', text: '시끄럽다는 것이야.', time: '오후 10:04', isUnreadMarker: false },
+                    { sender: 'them', text: '7시 정각에 출발이다. 늦지 말라는 거야.', time: '오후 10:05', isUnreadMarker: false },
+                    { sender: 'me', text: '걱정 마세요, 내일 봐요!ヽ(o´ᗜ`o)人(o´ᗜ`o)ﾉ', time: '오후 10:08', isUnreadMarker: false },
+                    { sender: 'them', text: '내일 쌍둥이자리의 럭키 아이템은 은제 볼펜이다.', time: '오전 12:24', date: '5월 28일', isUnreadMarker: true },
+                    { sender: 'them', text: '아침 연습 시간에 받으러 오도록.', time: '오전 12:24', isUnreadMarker: false },
+                    { sender: 'them', text: '잃어버리면 가만두지 않겠다는 것이야.', time: '오전 12:26', isUnreadMarker: false },
+                ]
+            },
             {
                 id: 'takahasisang',
                 name: '타카하시 씨',
@@ -2389,37 +2456,6 @@ document.addEventListener('backbutton', function (e) {
                 ]
             },
             {
-                id: 'midorimatchi',
-                name: '미도리맛치',
-                initial: '미',
-                time: '5월 20일',
-                unread: false,
-                preview: '걱정 마세요, 내일 봐요!ヽ(o´ᗜ`o)人(o´...',
-                messages: [
-                    { sender: 'me', text: '정말 미도리맛치는 럭키아이템도 왜 그럼까?', time: '오후 9:20', date: '5월 20일', isUnreadMarker: false },
-                    { sender: 'me', text: '평범하게 열쇠고리 같은 거면 안 되는 거예요?', time: '오후 9:21', isUnreadMarker: false },
-                    { sender: 'me', text: '갑자기 궁금해서 찾아봤는데 수제 테루테루보즈라니 대체 뭔데요?!', time: '오후 9:24', isUnreadMarker: false },
-                    { sender: 'me', text: '그 오하아사라는 거 아무리 생각해도 이상함다!', time: '오후 9:26', isUnreadMarker: false },
-                    { sender: 'them', text: '갑자기 무슨 말을 하나 했더니만.', time: '오후 9:30', isUnreadMarker: false },
-                    { sender: 'them', text: '나도 골치 아프다는 것이야.', time: '오후 9:32', isUnreadMarker: false },
-                    { sender: 'me', text: '미도리맛치도 이런 이상한 물건을 요구하는 날에는 빨리빨리 메일을 달라구요.', time: '오후 9:35', isUnreadMarker: false },
-                    { sender: 'me', text: '지금부터 만들어야 하잖아요. 내가 혹시 몰라서 확인 안 해봤으면 어쩔 뻔했슴까? 정말로 죽는다구요.', time: '오후 9:39', isUnreadMarker: false },
-                    { sender: 'them', text: '과장은.', time: '오후 9:40', isUnreadMarker: false },
-                    { sender: 'them', text: '내일 쌍둥이자리의 럭키 아이템은 목베개라는 것이다. 잘 챙겨오라는 거야.', time: '오후 9:45', isUnreadMarker: false },
-                    { sender: 'me', text: '절대 싫거든요?!', time: '오후 9:48', isUnreadMarker: false },
-                    { sender: 'them', text: '무슨 소리지? 내일 쌍둥이자리의 운세는 중위권이다.', time: '오후 9:51', isUnreadMarker: false },
-                    { sender: 'them', text: '혹시 모를 일을 대비해 럭키아이템을 준비해두는 것 정도는 상식이다.', time: '오후 9:53', isUnreadMarker: false },
-                    { sender: 'me', text: '미도리맛치한테나 그렇죠, 미도리맛치한테나!', time: '오후 9:54', isUnreadMarker: false },
-                    { sender: 'me', text: '내가 목베개를 껴안고 등교할 일은 절대 없으니 내일 미도리맛치 여동생 등원시키는 시간이나 알려줘요. 시간 맞춰서 찾아갈 테니까.', time: '오후 9:56', isUnreadMarker: false },
-                    { sender: 'them', text: '내 럭키 아이템을 핑계로 네 사심을 채우지 말라는 것이야.', time: '오후 9:57', isUnreadMarker: false },
-                    { sender: 'me', text: '사심이라고 말하면 이상하게 들리잖아요! 그리고 미도리맛치 여동생 보러 가는 거 아니거든요?! 물론 정말 정말 귀엽지만, 그게 아니라 럭키 아이템 가져다주러 가는 검다 럭키 아이템!', time: '오후 9:59', isUnreadMarker: false },
-                    { sender: 'me', text: '그거 없으면 아침 연습 시작하기도 전에 흙탕물 투성이로 들어올걸?', time: '오후 10:00', isUnreadMarker: false },
-                    { sender: 'them', text: '시끄럽다는 것이야.', time: '오후 10:04', isUnreadMarker: false },
-                    { sender: 'them', text: '7시 정각에 출발이다. 늦지 말라는 거야.', time: '오후 10:05', isUnreadMarker: false },
-                    { sender: 'me', text: '걱정 마세요, 내일 봐요!ヽ(o´ᗜ`o)人(o´ᗜ`o)ﾉ', time: '오후 10:08', isUnreadMarker: false }
-                ]
-            },
-            {
                 id: 'kurokotchi',
                 name: '쿠로콧치',
                 initial: '쿠',
@@ -2475,6 +2511,14 @@ document.addEventListener('backbutton', function (e) {
 
         const notesData = [
             {
+                id: 'note-1',
+                title: '...',
+                preview: '자기 전에 무서운 생각이 나 버렸슴다. 미...',
+                time: '오전 12:13',
+                fullTimestamp: '5월 27일 오전 12:13',
+                body: '자기 전에 무서운 생각이 나 버렸슴다. 미츠루 씨가 1군이라면 그동안 내가 아오미넷치한테 지는 거 다 보고 있었다는 거잖아요? 매번 원온원 하자고 하면서 매번 지는 거 다 봤다는 얘기잖아요?! 아니 물론 타카하시 씨도 알고 있고 다른 1군 부원들도 알고 있지만! 그래도 친구 동생이자 후배가 알고 있는 건 조금 다르지 않슴까!?\n 아아 정말 멋진 모습만 보여주고 싶었는데 다 망했슴다 ｡･ﾟﾟ(うд´｡)ﾟﾟ･｡ 혹시 아오미넷치한테 전화해서 부활동 나오라고 하는 것도 들었을까요? 아무리 그래도 그건 못 들었겠죠? 지금 당장 아카싯치가 보고 싶슴다, 그럴 리 없다고 진짜인 것처럼 믿게 만드는 그 확신 어린 목소리가 필요함다. 쿠로콧치는 놀리기만 할 테니까 지금 이런 상황에서는 필요 없어요!'
+            },
+            {
                 id: 'note-2',
                 title: '꒰ྀི ≧ᵕ ≦ ꒱ྀི',
                 preview: '내일 약속 엄청 기대됨다 (⁎˃ᴗ˂⁎)⁺‧•͙‧⁺',
@@ -2493,7 +2537,7 @@ document.addEventListener('backbutton', function (e) {
             {
                 id: 'note-4',
                 title: '내일 입을 착장 후보',
-                preview: '봄 스웨터 + 슬림 슬랙스 + 로퍼 + 블랙베...',
+                preview: '1. 봄 스웨터 + 슬림 슬랙스 + 로퍼 + 블랙베...',
                 time: '5월 25일',
                 fullTimestamp: '5월 25일 오후 9:30',
                 body: '1. 봄 스웨터 + 슬림 슬랙스 + 로퍼 + 블랙베리 계열 코롱\n2. 화이트 린넨 셔츠에 진갈색 가디건 + 슬림 슬랙스 + 깔끔한 레더 스니커즈 + 시트러스 계열 코롱\n +액세서리는 커프 브레이슬릿 팔찌나 커프 뱅글 팔찌 중 하나만 깔끔하게 차기'
